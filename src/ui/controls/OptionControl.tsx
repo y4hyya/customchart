@@ -14,7 +14,8 @@ import { PriceFormatterOption, TimeFormatterOption } from './FormatterOptions.ts
 import { NumberControl } from './NumberControl.tsx';
 import { OptionRow, SubRow } from './OptionRow.tsx';
 import { SelectControl } from './SelectControl.tsx';
-import { isValidLocale, TextControl } from './TextControl.tsx';
+import { isValidLocale } from '../../config/validation.ts';
+import { TextControl } from './TextControl.tsx';
 import { ToggleControl } from './ToggleControl.tsx';
 
 const PALETTE = [

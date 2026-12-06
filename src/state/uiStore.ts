@@ -6,6 +6,21 @@ export interface Hover {
   from: 'controls' | 'code';
 }
 
+/** A message in the corner: what happened, and what was left out of an import. */
+export interface NoticeInput {
+  tone: 'success' | 'info' | 'warning' | 'error';
+  title: string;
+  /** One line each, such as the parts of a config that were left out. */
+  details?: readonly string[];
+  action?: { label: string; run: () => void };
+  /** Closes by itself after this many milliseconds. */
+  timeout?: number;
+}
+
+export interface Notice extends NoticeInput {
+  id: number;
+}
+
 export interface UiState {
   /** The series card that is open in the controls (one at a time). */
   expandedSeries: string | null;
@@ -17,14 +32,21 @@ export interface UiState {
   revealControl: (tag: string) => void;
   /** Clears the request once its control is shown (or can't be). */
   revealDone: (id: number) => void;
+  notices: readonly Notice[];
+  notify: (notice: NoticeInput) => number;
+  dismiss: (id: number) => void;
 }
 
-export function createUiStore() {
+/** At most this many notices show at once; older ones make room. */
+const MAX_NOTICES = 4;
+
+export function createUiStore(initialNotices: readonly NoticeInput[] = []) {
   let nextId = 1;
   return createStore<UiState>()((set, get) => ({
     expandedSeries: null,
     hover: null,
     reveal: null,
+    notices: initialNotices.map((notice) => ({ ...notice, id: nextId++ })),
     setExpandedSeries(id) {
       set({ expandedSeries: id });
     },
@@ -44,6 +66,14 @@ export function createUiStore() {
     },
     revealDone(id) {
       if (get().reveal?.id === id) set({ reveal: null });
+    },
+    notify(notice) {
+      const id = nextId++;
+      set({ notices: [...get().notices, { ...notice, id }].slice(-MAX_NOTICES) });
+      return id;
+    },
+    dismiss(id) {
+      set({ notices: get().notices.filter((notice) => notice.id !== id) });
     },
   }));
 }

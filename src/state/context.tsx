@@ -4,6 +4,8 @@ import { useStore } from 'zustand';
 import type { RuntimeDefaults } from '../config/defaults.ts';
 import type { CodegenState, CodegenStore } from './codegenStore.ts';
 import type { DataState, DataStore } from './dataStore.ts';
+import type { SavedState, SavedStore } from './savedStore.ts';
+import type { KeyValueStorage } from './storage.ts';
 import type { StudioState, StudioStore } from './studioStore.ts';
 import type { UiState, UiStore } from './uiStore.ts';
 
@@ -13,6 +15,9 @@ export interface AppServices {
   data: DataStore;
   codegen: CodegenStore;
   ui: UiStore;
+  saved: SavedStore;
+  /** The browser storage the app writes to, or undefined where it's blocked. */
+  storage: KeyValueStorage | undefined;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);
@@ -47,4 +52,8 @@ export function useCodegen<T>(selector: (state: CodegenState) => T): T {
 
 export function useUi<T>(selector: (state: UiState) => T): T {
   return useStore(useServices().ui, selector);
+}
+
+export function useSaved<T>(selector: (state: SavedState) => T): T {
+  return useStore(useServices().saved, selector);
 }

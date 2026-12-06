@@ -1,6 +1,7 @@
 import type { EnumRef } from './enums.ts';
 
 export const SECTIONS = [
+  { id: 'presets', title: 'Presets' },
   { id: 'data', title: 'Data' },
   { id: 'series', title: 'Series & panes' },
   { id: 'layout', title: 'Layout' },

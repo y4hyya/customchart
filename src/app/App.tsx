@@ -10,6 +10,9 @@ import { APP_NAME, REPO_URL } from './brand.ts';
 import { CodePanel } from './panels/CodePanel.tsx';
 import { ControlsPanel } from './panels/ControlsPanel.tsx';
 import { PreviewPanel } from './panels/PreviewPanel.tsx';
+import { Notices } from './Notices.tsx';
+import { ShareButton } from './SharePopover.tsx';
+import { useShareLinks } from './useShareLinks.ts';
 import { useTestHook } from './useTestHook.ts';
 import { useUndoShortcuts } from './useUndoShortcuts.ts';
 
@@ -21,6 +24,7 @@ export function App() {
   const controllerRef = useRef<ChartController | null>(null);
   useTestHook(controllerRef);
   useUndoShortcuts(studio);
+  useShareLinks();
   const canUndo = useStore(studio.temporal, (state) => state.pastStates.length > 0);
   const canRedo = useStore(studio.temporal, (state) => state.futureStates.length > 0);
 
@@ -60,6 +64,7 @@ export function App() {
               <Redo2 className="size-4" aria-hidden />
             </button>
             <span className="mx-2 h-4 w-px bg-app-border" aria-hidden />
+            <ShareButton />
             <a
               href={REPO_URL}
               target="_blank"
@@ -81,6 +86,7 @@ export function App() {
           </span>
           <span>Independent project, not affiliated with or endorsed by TradingView.</span>
         </footer>
+        <Notices />
       </div>
     </Tooltip.Provider>
   );

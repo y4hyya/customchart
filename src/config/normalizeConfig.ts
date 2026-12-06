@@ -94,7 +94,7 @@ const baselines = new WeakMap<RuntimeDefaults, PlainObject>();
  * a locale the user sets stays in the config even when it matches this browser: the exported
  * chart then formats the same for every visitor. (Its key stays, to keep the key order.)
  */
-function chartBaseline(defaults: RuntimeDefaults): PlainObject {
+export function chartBaseline(defaults: RuntimeDefaults): PlainObject {
   let baseline = baselines.get(defaults);
   if (!baseline) {
     baseline = {

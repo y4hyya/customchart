@@ -11,6 +11,7 @@ import { createStore } from 'zustand/vanilla';
 import type { WatermarkConfig } from '../config/annotations.ts';
 import { configProblems } from '../config/constraints.ts';
 import type { RuntimeDefaults } from '../config/defaults.ts';
+import { nextId, uniqueId } from '../config/ids.ts';
 import { normalizeConfig } from '../config/normalizeConfig.ts';
 import { deepClone, reuseEqual, setPath, unsetPath } from '../config/paths.ts';
 import { isOverlayScaleId, overlayScaleIds } from '../config/scales.ts';
@@ -24,6 +25,7 @@ import type {
   StudioConfig,
 } from '../config/types.ts';
 import { isOhlcType, isVolumeSource } from '../data/seriesData.ts';
+import { applyLookTo, type Look } from '../presets/index.ts';
 import { SERIES_OPTION_KEYS } from '../registry/index.ts';
 import { CHART_SCOPE, editScopeOptions, type OptionScope } from './scopes.ts';
 
@@ -117,30 +119,14 @@ export interface StudioState {
   /** Removes every pane's text watermark, in one undo step. */
   clearWatermarks: () => void;
 
+  /** Restyles the chart with a built-in look; series, data and annotations stay. */
+  applyLook: (look: Look) => void;
+
   /** Replaces the whole config (fixtures, imports, share links). */
   loadConfig: (config: StudioConfig) => void;
 }
 
 export const NEW_PANE = 'new';
-
-/** `base`, or `base-2`, `base-3`… whichever isn't taken. */
-export function uniqueId(base: string, taken: Iterable<string>): string {
-  const used = new Set(taken);
-  if (!used.has(base)) return base;
-  for (let index = 2; ; index += 1) {
-    const id = `${base}-${String(index)}`;
-    if (!used.has(id)) return id;
-  }
-}
-
-/** `prefix1`, `prefix2`… the first that isn't taken. */
-export function nextId(prefix: string, taken: Iterable<string>): string {
-  const used = new Set(taken);
-  for (let index = 1; ; index += 1) {
-    const id = `${prefix}${String(index)}`;
-    if (!used.has(id)) return id;
-  }
-}
 
 /** An overlay scale id that no series of the pane uses yet. */
 export function newOverlayScaleId(config: StudioConfig, paneId: string): string {
@@ -182,6 +168,8 @@ function clearOptionChoices(config: StudioConfig): void {
 }
 
 export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConfig) {
+  /** Set around actions that are one undo step each, whatever was edited just before or after. */
+  let ownStep = false;
   return createStore<StudioState>()(
     temporal(
       immer((set, get) => {
@@ -201,6 +189,13 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
           set((state) => {
             state.config = next;
           });
+        };
+
+        /** Runs a whole-chart action (opening a config, a look, a reset) as its own undo step. */
+        const ownUndoStep = (run: () => void): void => {
+          ownStep = true;
+          run();
+          ownStep = true;
         };
 
         const findSeries = (config: StudioConfig, id: string) =>
@@ -240,13 +235,17 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
             get().resetOptions(CHART_SCOPE, paths);
           },
           resetAll() {
-            update((draft) => {
-              draft.chart = {};
-              clearOptionChoices(draft);
+            ownUndoStep(() => {
+              update((draft) => {
+                draft.chart = {};
+                clearOptionChoices(draft);
+              });
             });
           },
           resetSeriesAndPanes() {
-            update(clearOptionChoices);
+            ownUndoStep(() => {
+              update(clearOptionChoices);
+            });
           },
 
           addSeries(type, options = {}) {
@@ -407,7 +406,7 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
               const pane = draft.panes.find((item) => item.id === paneId);
               if (!pane) return;
               if (value === undefined) delete pane.stretchFactor;
-              else pane.stretchFactor = value;
+              else if (value > 0) pane.stretchFactor = value;
             });
           },
           removePane(paneId) {
@@ -537,10 +536,19 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
             });
           },
 
+          applyLook(look) {
+            ownUndoStep(() => {
+              update((draft) => {
+                applyLookTo(draft, look);
+              });
+            });
+          },
           loadConfig(config) {
-            const next = reuseEqual(get().config, normalizeConfig(defaults, config));
-            set((state) => {
-              state.config = next;
+            ownUndoStep(() => {
+              const next = reuseEqual(get().config, normalizeConfig(defaults, config));
+              set((state) => {
+                state.config = next;
+              });
             });
           },
         };
@@ -555,7 +563,8 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
           let lastChange = Number.NEGATIVE_INFINITY;
           return (pastState, replace, currentState, deltaState) => {
             const now = performance.now();
-            const startsGroup = now - lastChange >= UNDO_GROUP_MS;
+            const startsGroup = ownStep || now - lastChange >= UNDO_GROUP_MS;
+            ownStep = false;
             lastChange = now;
             if (startsGroup) record(pastState, replace, currentState, deltaState);
           };

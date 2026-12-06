@@ -172,10 +172,12 @@ export function watermarkCount(config: StudioConfig): number {
 }
 
 /** The sections with their own editors instead of a list of chart options. */
-export type CustomSectionId = Extract<SectionId, 'data' | 'annotations' | 'watermark'>;
+export type CustomSectionId = Extract<SectionId, 'presets' | 'data' | 'annotations' | 'watermark'>;
 
 /** What the search box finds these sections by, besides their options' labels and paths. */
 const SECTION_WORDS: Record<CustomSectionId, string> = {
+  presets:
+    'looks theme themes dark light minimal terminal pastel high contrast colors saved charts save open import export file json config',
   data: 'binance btcusdt symbol interval candles limit klines window pin end time refresh snapshot',
   annotations:
     'markers price lines createSeriesMarkers createPriceLine buy sell arrow time position shape',
@@ -183,6 +185,7 @@ const SECTION_WORDS: Record<CustomSectionId, string> = {
 };
 
 const SECTION_OPTIONS: Record<CustomSectionId, readonly OptionMeta[]> = {
+  presets: [],
   data: [],
   annotations: [...MARKERS_OPTIONS, ...PRICE_LINE_OPTIONS],
   watermark: [...WATERMARK_OPTIONS, ...WATERMARK_LINE_OPTIONS],

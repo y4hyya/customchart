@@ -1,12 +1,7 @@
-import { colord, extend, type RgbaColor } from 'colord';
-import namesPlugin from 'colord/plugins/names';
+import { colord, type RgbaColor } from 'colord';
 
-extend([namesPlugin]);
-
-/** Any CSS color colord understands: hex (3/4/6/8 digits), rgb(), rgba(), hsl(), hsla(), names. */
-export function isValidColor(value: string): boolean {
-  return value.trim() !== '' && colord(value.trim()).isValid();
-}
+// The validation module also registers colord's names plugin, which the helpers below need.
+export { isValidColor } from '../../config/validation.ts';
 
 export function toRgba(value: string): RgbaColor {
   return colord(value).toRgb();

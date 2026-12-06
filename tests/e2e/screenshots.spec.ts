@@ -1,6 +1,6 @@
 import { test, type Page } from '@playwright/test';
 
-import { loadConfig, openApp } from '../support/app.ts';
+import { loadConfig, openApp, waitForChart } from '../support/app.ts';
 import { readConfigFixtures } from '../support/fixtures.ts';
 
 /**
@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('radio', { name: 'Fetch from Binance' }).check();
     await page.keyboard.press('Escape');
     await page.getByRole('tab', { name: 'React' }).click();
-    await page.getByRole('button', { name: /^Download/ }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     await page.waitForTimeout(150);
     await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-code-react.png` });
     await page.keyboard.press('Escape');
@@ -106,8 +106,40 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-formatters.png` });
     }
+
+    // M6: looks, saved charts, the share popover and a notice.
+    if (annotations) {
+      await loadConfig(page, annotations);
+      await openOnly(page, /^Presets/);
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-presets.png` });
+      const looks = colorScheme === 'light' ? LOOK_NAMES : ['Terminal'];
+      for (const name of looks) {
+        await page.getByRole('button', { name, exact: true }).click();
+        await waitForChart(page);
+        const file = name.toLowerCase().replaceAll(' ', '-');
+        await page.screenshot({
+          path: `artifacts/screenshots/app-${colorScheme}-look-${file}.png`,
+        });
+      }
+      await page.getByRole('button', { name: 'Save chart' }).click();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-save-chart.png` });
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await page.getByRole('button', { name: 'Share', exact: true }).click();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-share.png` });
+      await page.keyboard.press('Escape');
+    }
   });
 }
+
+const LOOK_NAMES = [
+  'Classic Dark',
+  'Minimal',
+  'Terminal',
+  'Pastel',
+  'High contrast',
+  'Classic Light',
+];
 
 /** Collapses every open section of the controls panel, then opens one. */
 async function openOnly(page: Page, title: RegExp): Promise<void> {

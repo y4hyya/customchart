@@ -110,6 +110,17 @@ These were checked in the installed package, not recalled from memory.
   so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions
   (HTTP 451).
 
+- **Scale margins:** `applyOptions` throws unless each margin is between 0 and 1 and their sum
+  is at most 1 (`Invalid top margin - expect value between 0 and 1`). customchart also refuses a
+  sum of exactly 1, which leaves the series no height.
+- **`takeScreenshot()` before the first paint never returns** when `timeScale.rightOffsetPixels`
+  is set, whatever its value (0 included). After one frame it works, so the PNG button is safe;
+  tests that take screenshots wait two animation frames first.
+- **`Intl.NumberFormat` accepts any well-formed currency code** (`'ZZZ'` works), and throws only
+  for malformed ones such as `'US'`.
+- **zod/mini has no English messages**, so customchart writes its own warnings from the path of
+  zod's first issue. **lz-string is CommonJS**: import its default export.
+
 ## Changes to the spec
 
 1. **No Prettier at runtime.** The code generator prints already-formatted code from a line model,
@@ -211,3 +222,51 @@ These were checked in the installed package, not recalled from memory.
     - Left out of v1: the custom formatter textarea (and with it the "Run it?" confirmation),
       `tickmarksPriceFormatter`, the percentage formatters and series-level custom `priceFormat`
       functions.
+17. **Presets are Looks and Saved charts.**
+    - The spec's preset gallery is **Looks**: six built-in styles (Classic Light, which is the
+      library's defaults, Classic Dark, Minimal, Terminal, Pastel and High contrast). They set
+      colors, fonts, grid, borders and series colors only.
+    - Applying a look first resets every option any look sets, so no look leaves a trace of
+      another. Series, data, annotations, watermarks and overlay scale overrides stay.
+    - A look is one undo step. Looks live in TypeScript (`src/presets/looks.ts`); a test checks
+      every value against the registry.
+    - The spec's user presets are **saved charts**: whole configs kept in this browser under a
+      name, opened, and deleted with an undo. "Save file" and "Open file" move a config as
+      `customchart.json`.
+18. **Share links** are `#c=` plus the config JSON compressed with lz-string
+    (`compressToEncodedURIComponent`). The hash never reaches a server.
+    - Pinned by default ("Same candles"): the link ends each window at the last loaded candle's
+      close. Unpinned links follow the latest candles.
+    - A link is read at startup, then removed from the address bar. A link pasted into an open
+      tab opens through `hashchange`, with an undo.
+    - Links over 8,000 characters get a warning, since some apps cut them.
+    - Opening a link over a session with real work in it keeps that session as the saved chart
+      "Before opening a link".
+19. **Imports are lenient.** Share links, config files, saved charts and the session all go
+    through `importConfig` (`src/config/schema.ts`). It migrates by `version`, checks the
+    structure with zod/mini, checks every option value with the rules the controls use
+    (`isValidValue`), then normalizes.
+    - Anything the app can't use is left out, and a notice names each part.
+    - Only three things are refused: input that isn't a customchart config, a newer version, and
+      another chart kind.
+    - Ids must match `[\w-]{1,64}`, because they end up in code tags. Times must fall in the
+      years 0000–9999. Pane heights must be above 0.
+    - Another symbol becomes BTCUSDT, with a warning.
+    - Scale margins follow the library's rule (each 0 or more, sum below 1). The store refuses
+      the same values when they're typed.
+20. **Config migrations:** `CONFIG_VERSION` is 1. `MIGRATIONS[n]` upgrades a version-n config to
+    n + 1. A config of a newer version is refused with "Reload the page to get it".
+21. **Session:** the config (`customchart.session`) and the code tab and settings
+    (`customchart.code`) are written to localStorage 300 ms after a change, and on `pagehide`.
+    - A failed write shows one notice.
+    - Where localStorage is blocked, saved charts are off (with a note) and everything else
+      works.
+22. **Preview header:** "Fit the data" (`timeScale().fitContent()`) and "Download PNG"
+    (`takeScreenshot(true)`: the top layer and primitives such as the markers plugin, no
+    crosshair), saved as `btcusdt-chart.png`.
+23. **Undo:** plain edits within 400 ms make one undo step. Opening a config, applying a look
+    and the reset buttons are steps of their own, never merged with the edits around them.
+24. **Notices** sit bottom-right, at most four at a time.
+    - Successes close by themselves; warnings and errors stay until dismissed.
+    - Details collapse after four lines.
+    - Actions such as Undo close the notice.

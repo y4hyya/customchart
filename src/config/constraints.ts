@@ -5,7 +5,18 @@ import { getPath, isPlainObject } from './paths.ts';
 import { overlayBaseline } from './scales.ts';
 import type { ChartOptionsPatch, StudioConfig } from './types.ts';
 
-const SCALES = ['leftPriceScale', 'rightPriceScale', 'overlayPriceScales'] as const;
+/** The chart-wide price scale options. */
+export const CHART_SCALES = ['leftPriceScale', 'rightPriceScale', 'overlayPriceScales'] as const;
+
+/**
+ * The library throws unless a scale's margins are 0 or more and add up to at most 1; at 1 the
+ * series has no height left, so that's refused too.
+ */
+export function marginsFit(margins: { top: number; bottom: number }): boolean {
+  return margins.top >= 0 && margins.bottom >= 0 && margins.top + margins.bottom < 1;
+}
+
+export const MARGINS_RULE = 'the margins must be 0 or more and add up to less than 1';
 
 /**
  * Option combinations the library rejects by throwing (after it has already stored them).
@@ -16,11 +27,11 @@ export function chartOptionProblems(
   defaults: TimeChartOptions,
 ): string[] {
   const problems: string[] = [];
-  for (const scale of SCALES) {
+  for (const scale of CHART_SCALES) {
     const stored = getPath(chart, `${scale}.scaleMargins`);
     const margins = { ...defaults[scale].scaleMargins, ...(isPlainObject(stored) ? stored : {}) };
-    if (margins.top + margins.bottom >= 1) {
-      problems.push(`${scale}: the top and bottom margins must add up to less than 1.`);
+    if (!marginsFit(margins)) {
+      problems.push(`${scale}: ${MARGINS_RULE}.`);
     }
   }
   return problems;
@@ -33,10 +44,8 @@ export function configProblems(config: StudioConfig, defaults: RuntimeDefaults):
   for (const pane of config.panes) {
     for (const [scaleId, options] of Object.entries(pane.priceScales ?? {})) {
       const margins = { ...baseline, ...options.scaleMargins };
-      if (margins.top + margins.bottom >= 1) {
-        problems.push(
-          `Pane ${pane.id}, scale ${scaleId}: the top and bottom margins must add up to less than 1.`,
-        );
+      if (!marginsFit(margins)) {
+        problems.push(`Pane ${pane.id}, scale ${scaleId}: ${MARGINS_RULE}.`);
       }
     }
   }

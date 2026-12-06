@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readRuntimeDefaults, type RuntimeDefaults } from '../../src/config/defaults.ts';
 import { createInitialConfig } from '../../src/config/initialConfig.ts';
 import { normalizeConfig } from '../../src/config/normalizeConfig.ts';
+import { LOOKS } from '../../src/presets/index.ts';
 import type { SeriesConfig, StudioConfig } from '../../src/config/types.ts';
 import {
   createStudioStore,
@@ -391,6 +392,30 @@ describe('annotations, formatters and the data window', () => {
     unsubscribe();
     expect(candles(studio)).toMatchObject({ markers: [], priceLines: [] });
     expect(studio.getState().config.panes[0]?.watermark).toBeUndefined();
+  });
+
+  it('makes opening a config and applying a look undo steps of their own', () => {
+    const studio = store();
+    const undo = () => {
+      studio.temporal.getState().undo();
+    };
+    const dark = LOOKS.find((look) => look.id === 'classic-dark');
+    if (!dark) throw new Error('No Classic Dark look');
+    // All within a few milliseconds, which would make one undo step of plain edits.
+    studio.getState().setChartOption('layout.fontSize', 14);
+    const edited = studio.getState().config;
+    studio.getState().loadConfig({ ...edited, chart: { layout: { fontSize: 18 } } });
+    const opened = studio.getState().config;
+    studio.getState().applyLook(dark);
+    const looked = studio.getState().config;
+    studio.getState().setChartOption('layout.fontSize', 15);
+
+    undo();
+    expect(studio.getState().config).toEqual(looked);
+    undo();
+    expect(studio.getState().config).toEqual(opened);
+    undo();
+    expect(studio.getState().config).toEqual(edited);
   });
 
   it('keeps the candle window within what Binance serves', () => {

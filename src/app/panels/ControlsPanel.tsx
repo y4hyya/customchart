@@ -10,6 +10,7 @@ import { OptionControl } from '../../ui/controls/OptionControl.tsx';
 import { useControlsSync } from '../code/useControlsSync.ts';
 import { AnnotationsSection } from './AnnotationsSection.tsx';
 import { DataSection } from './DataSection.tsx';
+import { PresetsSection } from './PresetsSection.tsx';
 import {
   annotationCount,
   binanceSources,
@@ -30,7 +31,7 @@ export function ControlsPanel() {
   const config = useStudio((state) => state.config);
   const [query, setQuery] = useState('');
   const [modifiedOnly, setModifiedOnly] = useState(false);
-  const [open, setOpen] = useState<string[]>(['series', 'layout']);
+  const [open, setOpen] = useState<string[]>(['presets', 'series', 'layout']);
   const scroller = useRef<HTMLDivElement>(null);
   const openSection = useCallback((id: string) => {
     setOpen((current) => (current.includes(id) ? current : [...current, id]));
@@ -62,6 +63,15 @@ export function ControlsPanel() {
   for (const { id, title } of SECTIONS) {
     let section: ReactNode = null;
     switch (id) {
+      case 'presets':
+        if (customSectionMatches(id, filter, 0)) {
+          section = (
+            <Section key={id} id={id} title={title} modified={0}>
+              <PresetsSection />
+            </Section>
+          );
+        }
+        break;
       case 'data':
         if (customSectionMatches(id, filter, dataModified)) {
           section = (
@@ -251,7 +261,8 @@ function Section(props: {
   id: string;
   title: string;
   modified: number;
-  onReset: () => void;
+  /** Sections without one have nothing to reset (Presets). */
+  onReset?: () => void;
   /** The reset button's text, for sections whose reset removes things. */
   resetLabel?: string;
   children: ReactNode;
@@ -271,7 +282,7 @@ function Section(props: {
             </span>
           )}
         </Accordion.Trigger>
-        {props.modified > 0 && (
+        {props.modified > 0 && props.onReset && (
           <button
             type="button"
             onClick={props.onReset}

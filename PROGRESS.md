@@ -2,16 +2,16 @@
 
 Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 
-| Milestone                            | Status      |
-| ------------------------------------ | ----------- |
-| M0: Setup                            | Done        |
-| M1: Vertical slice + round-trip test | Done        |
-| M2: Registry, controls, undo/redo    | Done        |
-| M3: Series & panes                   | Done        |
-| M4: Codegen targets, highlighting    | Done        |
-| M5: Data controls & annotations      | Done        |
-| M6: Persistence & sharing            | Next        |
-| M7: Polish & launch                  | Not started |
+| Milestone                            | Status |
+| ------------------------------------ | ------ |
+| M0: Setup                            | Done   |
+| M1: Vertical slice + round-trip test | Done   |
+| M2: Registry, controls, undo/redo    | Done   |
+| M3: Series & panes                   | Done   |
+| M4: Codegen targets, highlighting    | Done   |
+| M5: Data controls & annotations      | Done   |
+| M6: Persistence & sharing            | Done   |
+| M7: Polish & launch                  | Next   |
 
 ## M0: Setup (done)
 
@@ -159,10 +159,39 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
   panes with watermarks, markers in both (one with `zOrder: 'top'`), two price lines, both
   formatter presets and a pinned 300-candle window. Initial JS is 227.3 KB of the 250 KB budget.
 
-## Next: M6
+## M6: Persistence & sharing (done)
 
-Persistence and sharing: the presets gallery and user presets, JSON import and export, share
-links (pinned by default) with config migrations, the localStorage session, and PNG export.
+- **Looks** (Presets section): six built-in styles shown as small chart swatches, with the one
+  matching the chart checked. One click is one undo step. Series, data and annotations stay.
+- **Saved charts:** save under a name, open, and delete with an undo. They're kept in this
+  browser. "Save file" and "Open file" move a config as `customchart.json`.
+- **Share** (header): a popover with the link, Copy and "Same candles" (pinned by default).
+  - A link opens the same chart on the same candles, also when pasted into an open tab.
+  - A notice lists anything that was left out.
+  - Opening a link over real work keeps that work as a saved chart.
+- **Session:** the chart and the code tab survive a reload.
+- **One importer** for links, files, saved charts and the session (`importConfig`). It is lenient
+  field by field, with a warning for each part it leaves out. Version migrations are ready;
+  there are none yet.
+- **Preview header:** "Fit the data" and "Download PNG".
+- **Fixes:**
+  - Negative scale margins were accepted and made the library throw. Now the store refuses them
+    and the import drops them.
+  - Opening a config, a look or a reset is now always an undo step of its own.
+- **Tests:** 458 unit, 98 browser and 68 e2e.
+  - Fixtures and random store configs import unchanged, through a share link too.
+  - Every kind of damaged part is reported.
+  - A fuzz damages random configs, then checks that the import refuses them or keeps a config
+    that paints cleanly and re-imports without warnings.
+  - Looks never leave traces of each other.
+  - e2e covers links across browsers, sessions, looks, saved charts, files and PNG.
+- **Initial JS** is 246.0 KB of the 250 KB budget. zod/mini and lz-string load up front because
+  the session is read at startup.
+
+## Next: M7
+
+Polish and launch: mobile layout, the accessibility pass, resizable panels, an app theme toggle,
+preview size presets, the README and the launch deploy.
 
 ## Known issues
 
@@ -171,6 +200,10 @@ links (pinned by default) with config migrations, the localStorage session, and 
 - Clicking a code line to reach its control is mouse-only; the controls stay reachable through
   search and the keyboard.
 - No mobile layout yet (M7).
+- Initial JS has about 4 KB of headroom. If M7 needs more, the importer can load after the first
+  paint when there is no session or link to read.
+- The incremental property test doesn't paint, so errors that only happen while drawing aren't
+  caught there. The import fuzz paints every run.
 - Controls are named by their visible label only, so a series card has several "Color" or
   "Visible" fields that a screen reader can't tell apart without the group heading. To fix in
   the M7 accessibility pass.
