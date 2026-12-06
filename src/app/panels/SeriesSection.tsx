@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 
 import { defaultStretchFactor, type RuntimeDefaults } from '../../config/defaults.ts';
 import { getPath } from '../../config/paths.ts';
@@ -27,7 +27,7 @@ import {
 import { sourceKey } from '../../data/binance.ts';
 import { DEFAULT_VOLUME_DOWN_COLOR, DEFAULT_VOLUME_UP_COLOR } from '../../data/volume.ts';
 import type { OptionMeta } from '../../registry/index.ts';
-import { useServices, useStudio, type AppServices } from '../../state/context.tsx';
+import { useServices, useStudio, useUi, type AppServices } from '../../state/context.tsx';
 import type { OptionScope } from '../../state/scopes.ts';
 import { NEW_PANE, newOverlayScaleId, type VolumePlacement } from '../../state/studioStore.ts';
 import { ColorControl } from '../../ui/controls/ColorControl.tsx';
@@ -75,8 +75,10 @@ function autoScaleId(defaults: RuntimeDefaults, config: StudioConfig): string {
 
 /** The "Series & panes" section: panes with their series, each series with its options. */
 export function SeriesSection({ filter }: { filter: OptionFilter }) {
+  const { ui } = useServices();
   const config = useStudio((state) => state.config);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const expanded = useUi((state) => state.expandedSeries);
+  const setExpanded = ui.getState().setExpandedSeries;
   const names = useMemo(() => seriesNames(config), [config]);
 
   const card = (series: SeriesConfig, filtering: boolean) => {
@@ -134,7 +136,10 @@ function PaneBlock(props: {
   const modified = pane.stretchFactor !== undefined;
   return (
     <section aria-label={title} className="pb-1" data-pane-id={pane.id}>
-      <div className="flex h-9 items-center gap-1.5">
+      <div
+        className="flex h-9 items-center gap-1.5"
+        data-code-tag={`panes.${pane.id}.stretchFactor`}
+      >
         <span
           aria-hidden
           className={`size-1.5 shrink-0 rounded-full ${modified ? 'bg-app-accent' : ''}`}
@@ -224,7 +229,10 @@ function SeriesCard({
       role="group"
       aria-label={name}
     >
-      <div className="flex h-9 items-center gap-1 pr-1 pl-1.5">
+      <div
+        className="flex h-9 items-center gap-1 pr-1 pl-1.5"
+        data-code-tag={`series.${series.id}`}
+      >
         <button
           type="button"
           aria-expanded={open}
@@ -309,9 +317,16 @@ function OptionRows({ options, scope }: { options: readonly OptionMeta[]; scope:
 }
 
 /** A label and a control, aligned with the option rows. */
-function FieldRow(props: { id: string; label: string; modified?: boolean; children: ReactNode }) {
+function FieldRow(props: {
+  id: string;
+  label: string;
+  modified?: boolean;
+  /** The tag of the code lines that show this field (see src/state/codeTags.ts). */
+  codeTag?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex h-9 items-center gap-1.5">
+    <div className="flex h-9 items-center gap-1.5" data-code-tag={props.codeTag}>
       <span
         aria-hidden
         className={`size-1.5 shrink-0 rounded-full ${props.modified ? 'bg-app-accent' : ''}`}
@@ -368,7 +383,7 @@ function StructureFields({ config, series }: { config: StudioConfig; series: Ser
           }}
         />
       </FieldRow>
-      <FieldRow id={paneId} label="Pane">
+      <FieldRow id={paneId} label="Pane" codeTag={`series.${series.id}.paneId`}>
         <SelectControl
           id={paneId}
           value={series.paneId}
@@ -378,7 +393,12 @@ function StructureFields({ config, series }: { config: StudioConfig; series: Ser
           }}
         />
       </FieldRow>
-      <FieldRow id={scaleId} label="Price scale" modified={chosenScale !== undefined}>
+      <FieldRow
+        id={scaleId}
+        label="Price scale"
+        modified={chosenScale !== undefined}
+        codeTag={`series.${series.id}.options.priceScaleId`}
+      >
         <SelectControl
           id={scaleId}
           value={chosenScale ?? ''}
@@ -397,7 +417,12 @@ function StructureFields({ config, series }: { config: StudioConfig; series: Ser
       </FieldRow>
       {volume && (
         <>
-          <FieldRow id={upId} label="Up bars" modified={volume.upColor !== undefined}>
+          <FieldRow
+            id={upId}
+            label="Up bars"
+            modified={volume.upColor !== undefined}
+            codeTag={`dataSources.${series.dataSourceId}.upColor`}
+          >
             <ColorControl
               id={upId}
               label="Up bars"
@@ -408,7 +433,12 @@ function StructureFields({ config, series }: { config: StudioConfig; series: Ser
               }}
             />
           </FieldRow>
-          <FieldRow id={downId} label="Down bars" modified={volume.downColor !== undefined}>
+          <FieldRow
+            id={downId}
+            label="Down bars"
+            modified={volume.downColor !== undefined}
+            codeTag={`dataSources.${series.dataSourceId}.downColor`}
+          >
             <ColorControl
               id={downId}
               label="Down bars"

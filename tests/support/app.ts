@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 
 import type {} from '../../src/app/testHook.ts';
+import type { CodegenTarget } from '../../src/codegen/index.ts';
+import type { RuntimeDefaults } from '../../src/config/defaults.ts';
 import type { StudioConfig } from '../../src/config/types.ts';
 import type { ChartSnapshot } from '../../src/preview/chartSnapshot.ts';
 import { collectProblems, isolateNetwork, type NetworkLog } from './network.ts';
@@ -45,6 +47,10 @@ export function appConfig(page: Page): Promise<StudioConfig | undefined> {
   return page.evaluate(() => window.__customchart?.getConfig());
 }
 
-export function appCode(page: Page): Promise<string> {
-  return page.evaluate(() => window.__customchart?.getCode('html') ?? '');
+export function appCode(page: Page, target: CodegenTarget = 'html'): Promise<string> {
+  return page.evaluate((name) => window.__customchart?.getCode(name) ?? '', target);
+}
+
+export function appDefaults(page: Page): Promise<RuntimeDefaults | undefined> {
+  return page.evaluate(() => window.__customchart?.getDefaults());
 }

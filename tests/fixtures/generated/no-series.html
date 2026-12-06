@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BTCUSDT chart</title>
+    <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+      body {
+        margin: 0;
+      }
+      #chart {
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chart"></div>
+    <script>
+      const { createChart } = LightweightCharts;
+
+      createChart(document.getElementById('chart'), {
+        autoSize: true,
+        layout: {
+          textColor: '#334155',
+        },
+      });
+    </script>
+  </body>
+</html>

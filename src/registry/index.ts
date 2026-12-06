@@ -2,7 +2,7 @@ import { CREATION_ONLY_CHART_PATHS } from '../config/library.ts';
 import type { SeriesType } from '../config/types.ts';
 import { CURATED_CHART_OPTIONS } from './curated.ts';
 import type { ExtractedOption, OptionsFile } from './extracted.ts';
-import generatedJson from './generated/options.json';
+import generatedJson from './generated/options.json' with { type: 'json' };
 import { CURATED_OVERLAY_SCALE_OPTIONS, CURATED_SERIES_OPTIONS } from './series.ts';
 import { SECTIONS, type CuratedOption, type OptionMeta, type SectionId } from './types.ts';
 

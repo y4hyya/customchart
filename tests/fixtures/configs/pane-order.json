@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": { "timeScale": { "timeVisible": true } },
+  "panes": [
+    { "id": "main" },
+    { "id": "middle", "stretchFactor": 0.5 },
+    { "id": "bottom", "stretchFactor": 0.4 }
+  ],
+  "series": [
+    {
+      "id": "bottom-line",
+      "type": "Line",
+      "paneId": "bottom",
+      "dataSourceId": "btcusdt",
+      "options": { "color": "#f59e0b" },
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "candles",
+      "type": "Candlestick",
+      "paneId": "main",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "middle-area",
+      "type": "Area",
+      "paneId": "middle",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "volume",
+      "type": "Histogram",
+      "paneId": "bottom",
+      "dataSourceId": "volume",
+      "options": { "priceFormat": { "type": "volume" } },
+      "markers": [],
+      "priceLines": []
+    }
+  ],
+  "dataSources": {
+    "btcusdt": { "kind": "binance", "symbol": "BTCUSDT", "interval": "1h", "limit": 500 },
+    "volume": { "kind": "derived", "from": "btcusdt", "transform": "volumeHistogram" }
+  }
+}

@@ -16,6 +16,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await openApp(page);
     await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}.png` });
 
+    // Code panel: a TypeScript tab while a control is hovered, then the settings menu.
+    await page.getByRole('tab', { name: 'TS' }).click();
+    await page.getByRole('button', { name: /^Time scale/ }).click();
+    await page.locator('[data-code-tag="chart.timeScale.timeVisible"]').hover();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-code-ts.png` });
+    await page.getByRole('button', { name: 'Code settings' }).click();
+    await page.getByRole('radio', { name: 'Embed the loaded candles' }).check();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-code-settings.png` });
+    await page.getByRole('radio', { name: 'Fetch from Binance' }).check();
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: 'React' }).click();
+    await page.getByRole('button', { name: /^Download/ }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-code-react.png` });
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: 'HTML' }).click();
+    await page.getByRole('button', { name: /^Time scale/ }).click();
+
     const kitchenSink = fixture('kitchen-sink');
     if (kitchenSink) {
       await loadConfig(page, kitchenSink);

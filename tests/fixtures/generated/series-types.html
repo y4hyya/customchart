@@ -55,6 +55,7 @@
           minMove: 0.1,
         },
       });
+      candlestickSeries.getPane().setStretchFactor(3);
 
       const barSeries = chart.addSeries(BarSeries, {
         upColor: 'rgba(34, 197, 94, 0.6)',
@@ -109,6 +110,7 @@
         },
         2,
       );
+      baselineSeries.getPane().setStretchFactor(0.6);
 
       const histogramSeries = chart.addSeries(
         HistogramSeries,
@@ -123,9 +125,6 @@
         },
         2,
       );
-
-      chart.panes()[0].setStretchFactor(3);
-      chart.panes()[2].setStretchFactor(0.6);
 
       // BTCUSDT candles from Binance. Replace this function to chart your own data.
       async function loadCandles() {

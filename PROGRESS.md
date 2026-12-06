@@ -8,8 +8,8 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 | M1: Vertical slice + round-trip test | Done        |
 | M2: Registry, controls, undo/redo    | Done        |
 | M3: Series & panes                   | Done        |
-| M4: Codegen targets, highlighting    | Next        |
-| M5: Data controls & annotations      | Not started |
+| M4: Codegen targets, highlighting    | Done        |
+| M5: Data controls & annotations      | Next        |
 | M6: Persistence & sharing            | Not started |
 | M7: Polish & launch                  | Not started |
 
@@ -105,16 +105,42 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
   three panes, left and overlay scales) and `volume` (overlay and pane volume, custom colors, a
   log overlay).
 
-## Next: M4
+## M4: Codegen targets, highlighting (done)
 
-Codegen targets and highlighting: ESM, TypeScript, React and JSON exports, syntax highlighting,
-changed-line highlight and hover↔line sync, copy/download/CodePen/StackBlitz, typechecks of the
-TS and React output under TS 6 and TS 7, and the fuzzed round-trip sample.
+- **Targets:** Vanilla HTML, ES module, TypeScript, React (TSX) and JSON, all from one line model
+  (`src/codegen/emit/`). React creates the chart in an effect, removes it on cleanup and updates
+  the series when the `candles` prop changes; `App` and `loadCandles()` make the file run on its
+  own. JSON has the chart, series (type, pane, options, overlay scale) and pane heights.
+- **Export fixes:** series are created pane by pane (the library clamps the pane index), pane
+  heights go through `series.getPane()`, and a chart without series isn't assigned to an unused
+  variable.
+- **Code panel:** tabs, lazy Prism highlighting (light and dark), line numbers, copy, download of
+  the file or a Vite project (zip), "Open in" StackBlitz and CodePen, and a settings menu (fetch
+  or embed the loaded candles, autoSize or fixed size, semicolons, quotes).
+- **Learn by watching:** lines an edit changes flash and scroll into view. Hovering a control
+  highlights its lines; hovering a line highlights its control; clicking a line opens its control.
+- **Tests:**
+  - Every target × fixture is snapshotted and checked to be a Prettier fixed point with five
+    settings variants (including embedded candles); every option a fixture sets tags a line.
+  - Every fixture's TS and React project type-checks with TypeScript 6 and 7 (strict, plus
+    `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`).
+  - The round trip now also runs each fixture's ES module project (through an import map), an
+    embedded-candles export, and six fuzzed configs built from random store edits.
+  - Two new fixtures: `pane-order` (series listed out of pane order) and `no-series`.
+  - 378 unit, 45 browser and 48 e2e tests. Initial JS is 211.9 KB of the 250 KB budget; the
+    highlighter, fflate and the StackBlitz SDK load on demand.
+
+## Next: M5
+
+Data controls and annotations: the data window (interval, limit, pinned end time), series markers,
+price lines, pane watermarks, and the price and time formatter presets.
 
 ## Known issues
 
 - At 1440 px the code panel shows about 68 columns of the 80-column output; it scrolls
   sideways. Resizable panels come in M7.
+- Clicking a code line to reach its control is mouse-only; the controls stay reachable through
+  search and the keyboard.
 - No mobile layout yet (M7).
 - Controls are named by their visible label only, so a series card has several "Color" or
   "Visible" fields that a screen reader can't tell apart without the group heading. To fix in

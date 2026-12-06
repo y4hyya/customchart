@@ -1,0 +1,53 @@
+{
+  "chart": {
+    "timeScale": {
+      "timeVisible": true
+    }
+  },
+  "series": [
+    {
+      "type": "Candlestick",
+      "options": {}
+    },
+    {
+      "type": "Histogram",
+      "options": {
+        "priceFormat": {
+          "type": "volume"
+        },
+        "priceScaleId": "volume"
+      },
+      "priceScale": {
+        "scaleMargins": {
+          "top": 0.8,
+          "bottom": 0
+        }
+      }
+    },
+    {
+      "type": "Histogram",
+      "pane": 1,
+      "options": {
+        "priceFormat": {
+          "type": "volume"
+        },
+        "lastValueVisible": false
+      }
+    },
+    {
+      "type": "Line",
+      "pane": 1,
+      "options": {
+        "priceScaleId": "spread",
+        "lineWidth": 1
+      },
+      "priceScale": {
+        "mode": 1,
+        "scaleMargins": {
+          "top": 0.05,
+          "bottom": 0.1
+        }
+      }
+    }
+  ]
+}

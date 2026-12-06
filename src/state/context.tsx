@@ -2,13 +2,17 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 
 import type { RuntimeDefaults } from '../config/defaults.ts';
+import type { CodegenState, CodegenStore } from './codegenStore.ts';
 import type { DataState, DataStore } from './dataStore.ts';
 import type { StudioState, StudioStore } from './studioStore.ts';
+import type { UiState, UiStore } from './uiStore.ts';
 
 export interface AppServices {
   defaults: RuntimeDefaults;
   studio: StudioStore;
   data: DataStore;
+  codegen: CodegenStore;
+  ui: UiStore;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);
@@ -35,4 +39,12 @@ export function useStudio<T>(selector: (state: StudioState) => T): T {
 
 export function useData<T>(selector: (state: DataState) => T): T {
   return useStore(useServices().data, selector);
+}
+
+export function useCodegen<T>(selector: (state: CodegenState) => T): T {
+  return useStore(useServices().codegen, selector);
+}
+
+export function useUi<T>(selector: (state: UiState) => T): T {
+  return useStore(useServices().ui, selector);
 }

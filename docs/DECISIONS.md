@@ -80,6 +80,19 @@ These were checked in the installed package, not recalled from memory.
   - Removing or moving a pane's last series removes the pane (unless it preserves empty panes),
     and `addSeries(…, paneIndex)` past the end creates one new pane. The config never holds empty
     panes, so pane indices stay contiguous.
+  - `addSeries(def, options, 2)` on a chart with one pane lands in pane 1: the index is clamped to
+    `panes.length`. So the exported code (and the JSON target) adds series pane by pane, keeping
+    their order within each pane, which is the only order that affects drawing. The `pane-order`
+    round-trip fixture covers it.
+  - `series.getPane()` always returns the pane, while `chart.panes()[i]` is possibly undefined
+    under `noUncheckedIndexedAccess`. Exported pane heights use
+    `series.getPane().setStretchFactor()` after the pane's first series.
+- **ES module build:** `dist/lightweight-charts.production.mjs` imports `fancy-canvas`. The ES
+  module round trip serves both from `node_modules` through an import map, and a wrapper module
+  re-exports the library with a `createChart` that records the chart (module namespaces are
+  frozen like the standalone global).
+- **Form posts send CRLF line breaks:** the StackBlitz SDK posts each file as a form field, so its
+  line breaks arrive as `\r\n`. CodePen's prefill sends JSON, which escapes them.
 - **Docs anchors are lowercase:** `…/docs/api/interfaces/LayoutOptions#attributionlogo`.
 - **Binance:** both hosts answer with `Access-Control-Allow-Origin: *`, including for `Origin: null`,
   so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions
@@ -124,3 +137,29 @@ These were checked in the installed package, not recalled from memory.
    window and the colors are stored once per source.
 10. **Reset all** resets every option (chart, series, overlay scales, pane heights, volume colors)
     but keeps the series, panes and price scale choices. Undo brings the rest back.
+11. **Code panel:**
+    - Codegen settings (data mode, sizing, semicolons, quotes) and the selected tab are app state,
+      not part of the config: they stay out of undo and share links.
+    - "Inline snapshot" embeds the candles the preview has loaded, as rows of numbers that
+      `loadCandles()` maps, and the settings menu shows the file size (with a warning above 1,000
+      candles). Until the candles load, the code fetches them.
+    - Changed lines flash only for edits: not when the tab or the settings change, and not when
+      more than 40 lines change (a loaded config, new data).
+    - Hover sync works both ways: a control highlights its code lines and scrolls the code to
+      them, a code line highlights its control, and clicking a line opens its section (and series
+      card), scrolls to the control and flashes it.
+    - Downloads: the single file for every tab; the ES module, TypeScript and React tabs also
+      download a Vite project (`btcusdt-chart.zip`, made with fflate, loaded on first use).
+    - "Open in": StackBlitz for every tab but JSON (the Vite project on the `node` template; the
+      page on the `html` template), CodePen for the HTML tab (HTML, CSS and JS panes).
+    - The JSON target lists the chart options, then each series with its type, its pane index
+      (when not the first pane), its options and its overlay scale options, then the pane
+      heights. Enums are numbers, as JSON has no names for them.
+12. **Exported projects** pin `lightweight-charts` to the exact version and use Vite 8 and
+    TypeScript 7, with Vite's strict tsconfig plus `noUncheckedIndexedAccess`. A unit test
+    type-checks every fixture's TS and React export with TypeScript 6 and 7 (adding
+    `exactOptionalPropertyTypes`), and another keeps the project's versions in step with
+    `package.json`.
+13. **Node runs `src/` directly**, including the registry: JSON is imported with
+    `with { type: 'json' }`. The e2e tests use that to build projects and to apply random store
+    edits (the fuzzed round trip) with the defaults the app read at runtime.

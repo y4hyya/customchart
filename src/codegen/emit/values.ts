@@ -7,7 +7,7 @@ export interface ValueContext {
   /** Which enum, if any, the option at this path (relative to the options object) uses. */
   enumFor: (optionPath: string) => EnumRef | undefined;
   /** Records a name the code needs from lightweight-charts. */
-  use: (name: string) => void;
+  addImport: (name: string) => void;
 }
 
 /** Quotes like Prettier: the preferred quote, unless the string contains more of it than the other. */
@@ -24,6 +24,11 @@ export function quoteString(value: string, preferred: "'" | '"'): string {
   return `${quote}${escaped}${quote}`;
 }
 
+/** A number the way Prettier prints it: JavaScript's shortest form, with `e+` as `e`. */
+export function printNumber(value: number): string {
+  return String(value).replace('e+', 'e');
+}
+
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 /** Prettier never breaks after keys narrower than tabWidth (2) + 3. */
@@ -38,12 +43,13 @@ export function printScalar(value: unknown, optionPath: string, context: ValueCo
   if (enumRef) {
     const member = enumMemberName(enumRef, value);
     if (member !== undefined) {
-      context.use(enumRef);
+      context.addImport(enumRef);
       return `${enumRef}.${member}`;
     }
   }
   if (typeof value === 'string') return quoteString(value, context.quote);
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'number') return printNumber(value);
+  if (typeof value === 'boolean') return String(value);
   if (value === null) return 'null';
   throw new Error(`Can't print the value at ${optionPath}`);
 }

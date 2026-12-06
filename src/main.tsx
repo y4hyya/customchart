@@ -4,9 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App.tsx';
 import { readRuntimeDefaults } from './config/defaults.ts';
 import { createInitialConfig } from './config/initialConfig.ts';
+import { createCodegenStore } from './state/codegenStore.ts';
 import { ServicesProvider, type AppServices } from './state/context.tsx';
 import { createDataStore } from './state/dataStore.ts';
 import { createStudioStore } from './state/studioStore.ts';
+import { createUiStore } from './state/uiStore.ts';
 import './index.css';
 
 const rootElement = document.getElementById('root');
@@ -20,6 +22,8 @@ const services: AppServices = {
   defaults,
   studio: createStudioStore(defaults, createInitialConfig()),
   data: createDataStore(),
+  codegen: createCodegenStore(),
+  ui: createUiStore(),
 };
 
 createRoot(rootElement).render(

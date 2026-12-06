@@ -1,11 +1,12 @@
 import { ChevronRight, RotateCcw, Search, X } from 'lucide-react';
 import { Accordion } from 'radix-ui';
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 
 import { getPath } from '../../config/paths.ts';
 import { optionsBySection, SECTIONS, type SectionOptions } from '../../registry/index.ts';
 import { useServices, useStudio } from '../../state/context.tsx';
 import { OptionControl } from '../../ui/controls/OptionControl.tsx';
+import { useControlsSync } from '../code/useControlsSync.ts';
 import {
   chartModifiedCount,
   isFiltering,
@@ -23,6 +24,15 @@ export function ControlsPanel() {
   const [query, setQuery] = useState('');
   const [modifiedOnly, setModifiedOnly] = useState(false);
   const [open, setOpen] = useState<string[]>(['series', 'layout']);
+  const scroller = useRef<HTMLDivElement>(null);
+  const openSection = useCallback((id: string) => {
+    setOpen((current) => (current.includes(id) ? current : [...current, id]));
+  }, []);
+  const clearFilter = useCallback(() => {
+    setQuery('');
+    setModifiedOnly(false);
+  }, []);
+  useControlsSync(scroller, { openSection, clearFilter });
 
   const filter = { query, modifiedOnly };
   const filtering = isFiltering(filter);
@@ -88,7 +98,7 @@ export function ControlsPanel() {
           </button>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <Accordion.Root
           type="multiple"
           value={filtering ? allOpen : open}

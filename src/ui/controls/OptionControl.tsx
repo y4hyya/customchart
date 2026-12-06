@@ -8,6 +8,7 @@ import type { StudioConfig } from '../../config/types.ts';
 import { enumMemberName, enumMembers } from '../../registry/enums.ts';
 import type { OptionMeta } from '../../registry/types.ts';
 import { useServices, useStudio } from '../../state/context.tsx';
+import { optionTag } from '../../state/codeTags.ts';
 import { CHART_SCOPE, scopeDefaults, storedOptions, type OptionScope } from '../../state/scopes.ts';
 import { isValidColor } from './color.ts';
 import { ColorControl } from './ColorControl.tsx';
@@ -179,6 +180,7 @@ function SimpleOption({ meta, scope }: { meta: OptionMeta; scope: OptionScope })
     <OptionRow
       meta={meta}
       path={scopedPath(scope, meta.path)}
+      codeTag={optionTag(scope, meta.path)}
       labelFor={id}
       describedBy={describedBy}
       modified={value !== undefined}
@@ -228,6 +230,7 @@ function BackgroundOption({ meta }: { meta: OptionMeta }) {
   const colorRow = (key: string, label: string) => (
     <BackgroundColor
       key={key}
+      codeTag={optionTag(CHART_SCOPE, `${meta.path}.${key}`)}
       label={label}
       value={colorOf(key)}
       modified={isPlainObject(stored) && stored[key as keyof typeof stored] !== undefined}
@@ -242,6 +245,7 @@ function BackgroundOption({ meta }: { meta: OptionMeta }) {
     <OptionRow
       meta={meta}
       path={meta.path}
+      codeTag={optionTag(CHART_SCOPE, meta.path)}
       modified={stored !== undefined}
       defaultText="solid, '#FFFFFF'"
       onReset={() => {
@@ -281,6 +285,7 @@ function BackgroundOption({ meta }: { meta: OptionMeta }) {
 }
 
 function BackgroundColor(props: {
+  codeTag: string;
   label: string;
   value: string;
   modified: boolean;
@@ -289,7 +294,7 @@ function BackgroundColor(props: {
   const { studio } = useServices();
   const id = useId();
   return (
-    <SubRow id={id} label={props.label} modified={props.modified}>
+    <SubRow id={id} label={props.label} modified={props.modified} codeTag={props.codeTag}>
       <ColorControl
         id={id}
         label={`Background ${props.label.toLowerCase()}`}
@@ -323,6 +328,7 @@ function PriceFormatOption({ meta, scope }: { meta: OptionMeta; scope: OptionSco
     <OptionRow
       meta={meta}
       path={scopedPath(scope, meta.path)}
+      codeTag={optionTag(scope, meta.path)}
       labelFor={id}
       modified={value !== undefined}
       defaultText={formatDefault(meta, defaultValue)}
@@ -333,6 +339,7 @@ function PriceFormatOption({ meta, scope }: { meta: OptionMeta; scope: OptionSco
         <SubRow
           key="precision"
           id={precisionId}
+          codeTag={optionTag(scope, `${meta.path}.precision`)}
           label="Precision"
           modified={stored.precision !== undefined}
         >
@@ -351,6 +358,7 @@ function PriceFormatOption({ meta, scope }: { meta: OptionMeta; scope: OptionSco
         <SubRow
           key="minMove"
           id={minMoveId}
+          codeTag={optionTag(scope, `${meta.path}.minMove`)}
           label="Minimum move"
           modified={stored.minMove !== undefined}
         >
@@ -386,11 +394,13 @@ export function SubRow(props: {
   label: string;
   modified: boolean;
   children: ReactNode;
+  /** The tag of the code lines that show this value (see src/state/codeTags.ts). */
+  codeTag?: string;
   /** Shown as a reset button when set and the value is modified. */
   onReset?: () => void;
 }) {
   return (
-    <div className="flex h-9 items-center gap-1.5 pl-3">
+    <div className="flex h-9 items-center gap-1.5 pl-3" data-code-tag={props.codeTag}>
       <span
         aria-hidden
         className={`size-1.5 shrink-0 rounded-full ${props.modified ? 'bg-app-accent' : ''}`}
@@ -427,6 +437,8 @@ interface OptionRowProps {
   meta: OptionMeta;
   /** The option's full path, for `data-option-path`. */
   path: string;
+  /** The tag of the code lines that show the option (see src/state/codeTags.ts). */
+  codeTag: string;
   labelFor?: string;
   describedBy?: string;
   modified: boolean;
@@ -439,6 +451,7 @@ interface OptionRowProps {
 function OptionRow({
   meta,
   path,
+  codeTag,
   labelFor,
   describedBy,
   modified,
@@ -450,7 +463,7 @@ function OptionRow({
   const [control, ...rest] = Array.isArray(children) ? (children as ReactNode[]) : [children];
   return (
     <div className="group/row" data-option-path={path}>
-      <div className="flex h-9 items-center gap-1.5">
+      <div className="flex h-9 items-center gap-1.5" data-code-tag={codeTag}>
         <span
           aria-hidden
           title={modified ? 'Modified' : undefined}

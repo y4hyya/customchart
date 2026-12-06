@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": { "layout": { "textColor": "#334155" } },
+  "panes": [{ "id": "main" }],
+  "series": [],
+  "dataSources": {
+    "btcusdt": { "kind": "binance", "symbol": "BTCUSDT", "interval": "1h", "limit": 500 }
+  }
+}

@@ -10,7 +10,7 @@ import {
 } from 'lightweight-charts';
 
 import type { ExtractedOption, OptionsFile } from './extracted.ts';
-import generatedJson from './generated/options.json';
+import generatedJson from './generated/options.json' with { type: 'json' };
 
 /** The library's own enum objects: generated code names members exactly as they exist at runtime. */
 export const ENUMS = {

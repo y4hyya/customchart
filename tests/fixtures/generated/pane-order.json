@@ -1,0 +1,43 @@
+{
+  "chart": {
+    "timeScale": {
+      "timeVisible": true
+    }
+  },
+  "series": [
+    {
+      "type": "Candlestick",
+      "options": {}
+    },
+    {
+      "type": "Area",
+      "pane": 1,
+      "options": {}
+    },
+    {
+      "type": "Line",
+      "pane": 2,
+      "options": {
+        "color": "#f59e0b"
+      }
+    },
+    {
+      "type": "Histogram",
+      "pane": 2,
+      "options": {
+        "priceFormat": {
+          "type": "volume"
+        }
+      }
+    }
+  ],
+  "panes": [
+    {},
+    {
+      "stretchFactor": 0.5
+    },
+    {
+      "stretchFactor": 0.4
+    }
+  ]
+}

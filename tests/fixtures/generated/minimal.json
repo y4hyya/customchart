@@ -1,0 +1,40 @@
+{
+  "chart": {
+    "layout": {
+      "background": {
+        "color": "white"
+      },
+      "textColor": "#333",
+      "fontSize": 13
+    },
+    "grid": {
+      "vertLines": {
+        "visible": false
+      },
+      "horzLines": {
+        "style": 1,
+        "color": "#eeeeee"
+      }
+    },
+    "crosshair": {
+      "mode": 2
+    },
+    "rightPriceScale": {
+      "borderVisible": false
+    },
+    "timeScale": {
+      "borderVisible": false
+    }
+  },
+  "series": [
+    {
+      "type": "Line",
+      "options": {
+        "color": "#2962FF",
+        "lineWidth": 2,
+        "lineType": 2,
+        "priceLineVisible": false
+      }
+    }
+  ]
+}

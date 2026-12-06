@@ -12,6 +12,7 @@ export default defineConfig([
     'playwright-report',
     'artifacts',
     'src/registry/generated',
+    'tests/fixtures/generated',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

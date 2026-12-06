@@ -11,6 +11,18 @@
   --app-muted: #6b7079;
   --app-accent: #3d63dd;
   --app-danger: #d93f3f;
+  /* Code highlighting (GitHub-like). */
+  --code-comment: #6e7781;
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-function: #8250df;
+  --code-class: #953800;
+  --code-property: #116329;
+  --code-tag: #116329;
+  --code-attr: #0550ae;
+  --code-hover: rgb(61 99 221 / 0.1);
+  --code-flash: rgb(61 99 221 / 0.25);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,6 +36,17 @@
     --app-muted: #8b9099;
     --app-accent: #7391f5;
     --app-danger: #f07171;
+    --code-comment: #8b949e;
+    --code-keyword: #ff7b72;
+    --code-string: #a5d6ff;
+    --code-number: #79c0ff;
+    --code-function: #d2a8ff;
+    --code-class: #ffa657;
+    --code-property: #7ee787;
+    --code-tag: #7ee787;
+    --code-attr: #79c0ff;
+    --code-hover: rgb(115 145 245 / 0.13);
+    --code-flash: rgb(115 145 245 / 0.32);
   }
 }
 
@@ -77,6 +100,72 @@ body {
   text-align: right;
   opacity: 0.7;
   user-select: none;
+}
+
+/* Lines that show an option: hovering one highlights its control, clicking it goes there. */
+.code-linked {
+  cursor: pointer;
+}
+
+.code-line.code-hover,
+[data-code-hover] {
+  background: var(--code-hover);
+}
+
+[data-code-tag] {
+  border-radius: 4px;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.token.keyword {
+  color: var(--code-keyword);
+}
+
+.token.string,
+.token.template-string,
+.token.attr-value,
+.token.url {
+  color: var(--code-string);
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.null {
+  color: var(--code-number);
+}
+
+.token.function {
+  color: var(--code-function);
+}
+
+.token.class-name,
+.token.maybe-class-name,
+.token.builtin {
+  color: var(--code-class);
+}
+
+.token.property,
+.token.literal-property {
+  color: var(--code-property);
+}
+
+.token.tag {
+  color: var(--code-tag);
+}
+
+.token.attr-name {
+  color: var(--code-attr);
+}
+
+.token.punctuation {
+  color: var(--app-muted);
 }
 
 /* Shows through transparent and semi-transparent color swatches. */
