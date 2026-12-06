@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "lightweight-charts": {
+      "commit": "5d84360515191a2ca12df9f847b386433b2f88c3",
+      "computedHash": "1c7658cf601b98c2f0c0be78c13d63aedba7aa63e48754634cee97e816856304",
+      "installMode": "copy",
+      "skillPath": ".github/skills/lightweight-charts/SKILL.md",
+      "source": "tradingview/lightweight-charts",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,80 @@
+# Decisions
+
+`docs/SPEC.md` is the original product spec, kept verbatim. This file records what changed after it was
+written and why. The owner approved everything here on 2026-12-06. Where the two disagree, this file wins.
+
+## Product
+
+- **Name:** `customchart` (replaces the working name "LWC Studio", which collides with Salesforce's
+  Lightning Web Components and their `@lwc/*` npm scope). The name lives in one constant,
+  `src/app/brand.ts`.
+- **Repository:** public, `github.com/y4hyya/customchart`, MIT, copyright "Yahya".
+- **Hosting:** GitHub Pages, deployed by GitHub Actions, at the custom domain
+  `customchart.yahyayahya.com` (Cloudflare DNS, `CNAME` → `y4hyya.github.io`).
+- **Preset names** avoid the TradingView trademark: "Classic Dark" / "Classic Light" instead of
+  "TradingView Dark" / "TradingView Light".
+
+## Verified library and tooling facts (lightweight-charts 5.3.0)
+
+These were checked in the installed package, not recalled from memory.
+
+- **TypeScript is pinned to 6.0.3.** `typescript@latest` is 7.x (the Go port). It has no classic
+  compiler API, which `scripts/extract-options.ts` needs, and typescript-eslint requires `<6.1`.
+  Generated TS/React exports are also typechecked with TS 7 through an alias package, since that's
+  the compiler users get (from M4).
+- **`applyOptions` can't unset everything.** The library's `merge()` skips `undefined` values. So
+  options whose default is `undefined` (e.g. `timeScale.tickMarkFormatter`,
+  `timeScale.rightOffsetPixels`, a price scale's `textColor`, a series' `autoscaleInfoProvider`)
+  can't be reverted in place once set. Passing `null` to `tickMarkFormatter` crashes the chart: it's
+  checked with `!== undefined` and then called. `layout.colorSpace`, `layout.colorParsers` and
+  `addDefaultPane` only work at creation. The preview rebuilds the chart (or that one series) in
+  those cases.
+- **Context-dependent defaults:** `localization.locale` defaults to `navigator.language`. The left
+  price scale is hidden by default and the right one visible. A series' default `priceScaleId`
+  depends on which scale is visible. Watermark plugins have no `options()` getter, so their defaults
+  come from the typings' `@defaultValue` tags.
+- **v5.3 API used instead of remove + re-add:** `series.moveToPane()`, `series.setSeriesOrder()`,
+  `chart.addPane(preserveEmptyPane)`, `chart.removePane()`, `series.data()`, `series.priceLines()`.
+  Only a change of series _type_ needs remove + re-add.
+- **Markers:** six positions (`aboveBar`, `belowBar`, `inBar`, plus `atPriceTop`, `atPriceBottom`,
+  `atPriceMiddle`, which need a `price`). `createSeriesMarkers` options: `autoScale`, `zOrder`
+  (`'top' | 'aboveSeries' | 'normal'`).
+- **PNG export** uses `takeScreenshot(true)`. Otherwise top-layer primitives, such as markers with
+  `zOrder: 'top'`, are missing.
+- **Standalone build:** `window.LightweightCharts` is an `Object.freeze`d namespace, so test
+  wrappers use a `Proxy`.
+- **Docs anchors are lowercase:** `…/docs/api/interfaces/LayoutOptions#attributionlogo`.
+- **Binance:** both hosts answer with `Access-Control-Allow-Origin: *`, including for `Origin: null`,
+  so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions
+  (HTTP 451).
+
+## Changes to the spec
+
+1. **No Prettier at runtime.** The code generator prints already-formatted code from a line model,
+   where each line records the option paths that produced it. That keeps the code panel synchronous
+   while sliders move and makes changed-line highlighting and hover↔line sync exact. Prettier is a
+   devDependency, and a test asserts every fixture's output is a Prettier fixed point.
+2. **Config shape:**
+   - `PaneConfig { id, stretchFactor?, priceScales?: Record<scaleId, options>, watermark? }`.
+   - Series reference panes by `paneId`; the index is derived.
+   - `SeriesConfig` is a union discriminated by `type`.
+   - Top-level `watermarks` moved into `PaneConfig`.
+3. **Pinned data windows:** the Binance source takes an optional `endTime`. Share links pin it by
+   default, so recipients see exactly the same candles (and markers stay in range); a toggle switches
+   to "always latest". The exported `loadCandles()` follows the same setting and uses
+   `data-api.binance.vision` only.
+4. **Defaults:** read at runtime for the chart, series, price scales and price lines, and from the
+   typings for the rest. Options whose default depends on the browser (e.g. `locale`) are exported
+   whenever the user set them explicitly.
+5. **Dependencies:**
+   - fflate instead of JSZip.
+   - An in-house splitter instead of `react-resizable-panels` (v4 is 73 KB gzipped).
+   - Native range/select/checkbox inputs; Radix only for Accordion, Tabs, Tooltip, Popover, Dialog
+     and DropdownMenu.
+   - prism-react-renderer for highlighting.
+6. **Milestones:**
+   - Undo/redo, the rebuild rules and the "incremental edits ≡ fresh mount" property test move to M2.
+   - The fuzzed round-trip sample moves to M4.
+   - Hover↔line sync is done in M4. The Cmd+K palette comes after launch.
+7. **Formatter presets** use `Intl.NumberFormat` / `Intl.DateTimeFormat` options (including an IANA
+   time zone) instead of date pattern strings. No date library.

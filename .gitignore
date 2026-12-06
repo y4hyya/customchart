@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.vite/
+.vitest-attachments/
+*.log
+.DS_Store
+.env
+.env.*
+!.claude/
+.claude/*
+!.claude/skills/
+artifacts/
