@@ -5,10 +5,11 @@ import { useStore } from 'zustand';
 
 import { LIB_VERSION } from '../config/library.ts';
 import type { ChartController } from '../preview/ChartController.ts';
-import { useServices } from '../state/context.tsx';
+import { useServices, useUi } from '../state/context.tsx';
 import { APP_NAME, REPO_URL } from './brand.ts';
 import { CodePanel } from './panels/CodePanel.tsx';
 import { ControlsPanel } from './panels/ControlsPanel.tsx';
+import { mainColumns } from './panels/layout.ts';
 import { PreviewPanel } from './panels/PreviewPanel.tsx';
 import { Notices } from './Notices.tsx';
 import { ShareButton } from './SharePopover.tsx';
@@ -27,6 +28,7 @@ export function App() {
   useShareLinks();
   const canUndo = useStore(studio.temporal, (state) => state.pastStates.length > 0);
   const canRedo = useStore(studio.temporal, (state) => state.futureStates.length > 0);
+  const panels = useUi((state) => state.panels);
 
   return (
     <Tooltip.Provider delayDuration={350}>
@@ -75,10 +77,11 @@ export function App() {
             </a>
           </div>
         </header>
-        <main className="grid min-h-0 grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)]">
-          <ControlsPanel />
+        {/* Hidden panels stay mounted, so their open sections, scroll and code tab survive. */}
+        <main className={`grid min-h-0 ${mainColumns(panels)}`}>
+          <ControlsPanel hidden={!panels.controls} />
           <PreviewPanel controllerRef={controllerRef} />
-          <CodePanel />
+          <CodePanel hidden={!panels.code} />
         </main>
         <footer className="flex h-7 items-center justify-between gap-4 border-t border-app-border bg-app-panel px-4 text-[11px] text-app-muted">
           <span>

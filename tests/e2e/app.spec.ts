@@ -147,3 +147,44 @@ test('falls back to the bundled snapshot when Binance is unreachable', async ({ 
     [],
   );
 });
+
+test('the side panels hide to leave only the chart, and stay hidden after a reload', async ({
+  page,
+}) => {
+  const app = await openApp(page);
+  const options = page.getByRole('complementary', { name: 'Chart options' });
+  const code = page.getByRole('region', { name: 'Code' });
+  // The library's own element, which it sizes to the preview stage.
+  const chartWidth = async () =>
+    (await page.locator('section[aria-label="Preview"] .tv-lightweight-charts').boundingBox())
+      ?.width ?? 0;
+  const before = await chartWidth();
+
+  await page.getByRole('button', { name: 'Hide options', exact: true }).click();
+  await page.getByRole('button', { name: 'Hide code', exact: true }).click();
+  await expect(options).toBeHidden();
+  await expect(code).toBeHidden();
+  const show = page.getByRole('button', { name: 'Show options', exact: true });
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  const viewport = page.viewportSize()?.width ?? 0;
+  await expect.poll(chartWidth).toBeGreaterThan(viewport - 100);
+  expect(before).toBeLessThan(viewport / 2);
+
+  await page.reload();
+  await waitForChart(page);
+  await expect(options).toBeHidden();
+  await expect(code).toBeHidden();
+
+  await show.click();
+  await page.getByRole('button', { name: 'Show code', exact: true }).click();
+  await expect(options).toBeVisible();
+  await expect(code).toBeVisible();
+  await expect.poll(chartWidth).toBeCloseTo(before, 0);
+
+  // A code line clicked while the options are hidden brings them back, at its control.
+  await page.getByRole('button', { name: 'Hide options', exact: true }).click();
+  await page.locator('pre.code-lines .code-line', { hasText: 'timeVisible: true,' }).click();
+  await expect(options).toBeVisible();
+  await expect(page.locator('[data-code-tag="chart.timeScale.timeVisible"]')).toBeInViewport();
+  expect(app.problems).toEqual([]);
+});

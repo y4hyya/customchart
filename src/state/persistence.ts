@@ -5,6 +5,7 @@ import type { CodegenStore } from './codegenStore.ts';
 import type { SavedStore } from './savedStore.ts';
 import { readStored, STORAGE_KEYS, writeStored, type KeyValueStorage } from './storage.ts';
 import type { StudioStore } from './studioStore.ts';
+import type { PanelVisibility, UiStore } from './uiStore.ts';
 
 /** The code panel's tab and settings, as the code store takes them. */
 export interface CodePrefs {
@@ -38,15 +39,23 @@ export function readCodePrefs(storage: KeyValueStorage | undefined): CodePrefs {
   return prefs;
 }
 
+/** Which side panels were on screen: each shows unless it was hidden. */
+export function readPanels(storage: KeyValueStorage | undefined): PanelVisibility {
+  const stored = readStored(storage, STORAGE_KEYS.panels);
+  const hidden = (panel: keyof PanelVisibility) => isPlainObject(stored) && stored[panel] === false;
+  return { controls: !hidden('controls'), code: !hidden('code') };
+}
+
 /** Edits come in bursts (a drag, typing); the session is written once they pause. */
 const SAVE_DELAY_MS = 300;
 
 /**
  * Keeps the session in the browser: the config (written now and after every edit), the code
- * panel's choices, and the saved charts list in step with other tabs. Returns a cleanup.
+ * panel's choices, which side panels show, and the saved charts list in step with other tabs.
+ * Returns a cleanup.
  */
 export function persistState(
-  stores: { studio: StudioStore; codegen: CodegenStore; saved: SavedStore },
+  stores: { studio: StudioStore; codegen: CodegenStore; ui: UiStore; saved: SavedStore },
   storage: KeyValueStorage | undefined,
   onFailure: () => void,
 ): () => void {
@@ -75,6 +84,9 @@ export function persistState(
     if (state.target === previous.target && state.settings === previous.settings) return;
     writeStored(storage, STORAGE_KEYS.code, { target: state.target, settings: state.settings });
   });
+  const stopUi = stores.ui.subscribe((state, previous) => {
+    if (state.panels !== previous.panels) writeStored(storage, STORAGE_KEYS.panels, state.panels);
+  });
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEYS.saved) stores.saved.getState().reload();
   };
@@ -84,6 +96,7 @@ export function persistState(
     flush();
     stopStudio();
     stopCode();
+    stopUi();
     window.removeEventListener('pagehide', flush);
     window.removeEventListener('storage', onStorage);
   };

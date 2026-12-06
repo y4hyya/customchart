@@ -188,6 +188,15 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 - **Initial JS** is 246.0 KB of the 250 KB budget. zod/mini and lz-string load up front because
   the session is read at startup.
 
+## Side panels (done, owner's request before M7)
+
+- Toggles at both ends of the preview header hide the options and the code. With both hidden,
+  only the chart is left. The choice survives a reload.
+- "Fit the data" got a horizontal icon; the diagonal arrows looked like "maximize".
+- **Tests:** 461 unit, 98 browser and 69 e2e. The e2e test hides both panels, checks that the
+  chart fills the width, reloads, and brings the options back from a code line.
+- **Initial JS** is 246.8 KB of the 250 KB budget.
+
 ## Next: M7
 
 Polish and launch: mobile layout, the accessibility pass, resizable panels, an app theme toggle,
@@ -196,11 +205,11 @@ preview size presets, the README and the launch deploy.
 ## Known issues
 
 - At 1440 px the code panel shows about 68 columns of the 80-column output; it scrolls
-  sideways. Resizable panels come in M7.
+  sideways. Hiding the options gives it room; resizable panels come in M7.
 - Clicking a code line to reach its control is mouse-only; the controls stay reachable through
   search and the keyboard.
 - No mobile layout yet (M7).
-- Initial JS has about 4 KB of headroom. If M7 needs more, the importer can load after the first
+- Initial JS has about 3 KB of headroom. If M7 needs more, the importer can load after the first
   paint when there is no session or link to read.
 - The incremental property test doesn't paint, so errors that only happen while drawing aren't
   caught there. The import fuzz paints every run.

@@ -23,15 +23,18 @@ import {
   openInCodePen,
   openInStackBlitz,
 } from '../code/exporters.ts';
+import { PANEL_IDS } from './layout.ts';
 
 const PROJECT_TITLE = 'BTCUSDT chart';
 
-export function CodePanel() {
+export function CodePanel({ hidden = false }: { hidden?: boolean }) {
   const { codegen } = useServices();
   const { target, settings, file } = useCurrentCode();
 
   return (
     <section
+      id={PANEL_IDS.code}
+      hidden={hidden}
       aria-label="Code"
       className="flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-panel"
     >

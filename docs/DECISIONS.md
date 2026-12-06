@@ -263,10 +263,16 @@ These were checked in the installed package, not recalled from memory.
       works.
 22. **Preview header:** "Fit the data" (`timeScale().fitContent()`) and "Download PNG"
     (`takeScreenshot(true)`: the top layer and primitives such as the markers plugin, no
-    crosshair), saved as `btcusdt-chart.png`.
+    crosshair), saved as `btcusdt-chart.png`. "Fit the data" has a horizontal icon
+    (`UnfoldHorizontal`), not diagonal arrows, which read as "maximize".
 23. **Undo:** plain edits within 400 ms make one undo step. Opening a config, applying a look
     and the reset buttons are steps of their own, never merged with the edits around them.
 24. **Notices** sit bottom-right, at most four at a time.
     - Successes close by themselves; warnings and errors stay until dismissed.
     - Details collapse after four lines.
     - Actions such as Undo close the notice.
+25. **Side panels hide** (owner's request, before M7). The preview header has a toggle at each
+    end: options on the left, code on the right. With both hidden, only the chart is left.
+    - Hidden panels stay mounted, so open sections, scroll and the code tab survive.
+    - The choice is kept in this browser (`customchart.panels`).
+    - Clicking a code line while the options are hidden brings them back, at its control.

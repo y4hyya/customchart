@@ -18,7 +18,7 @@ import {
   optionPathOf,
 } from '../../src/presets/index.ts';
 import { CHART_OPTIONS, seriesOptionsFor } from '../../src/registry/index.ts';
-import { readCodePrefs } from '../../src/state/persistence.ts';
+import { readCodePrefs, readPanels } from '../../src/state/persistence.ts';
 import { createSavedStore, readSavedCharts } from '../../src/state/savedStore.ts';
 import { readStored, STORAGE_KEYS, writeStored } from '../../src/state/storage.ts';
 import { createUiStore } from '../../src/state/uiStore.ts';
@@ -229,6 +229,28 @@ describe('notices', () => {
     expect(ui.getState().notices.map((notice) => notice.title)).toEqual(['a', 'b', 'c', 'd']);
     ui.getState().dismiss(ids[1] ?? -1);
     expect(ui.getState().notices.map((notice) => notice.title)).toEqual(['a', 'c', 'd']);
+  });
+});
+
+describe('side panels', () => {
+  it('show unless they were hidden, and come back as they were left', () => {
+    const stored = (value: unknown) =>
+      readPanels(memoryStorage({ [STORAGE_KEYS.panels]: JSON.stringify(value) }));
+    expect(readPanels(undefined)).toEqual({ controls: true, code: true });
+    expect(stored({ controls: false, code: false })).toEqual({ controls: false, code: false });
+    expect(stored({ controls: 'no', code: false })).toEqual({ controls: true, code: false });
+    expect(stored([false, false])).toEqual({ controls: true, code: true });
+  });
+
+  it('bring the options back when a code line asks for its control', () => {
+    const ui = createUiStore([], { controls: false, code: false });
+    ui.getState().setPanel('code', true);
+    const panels = ui.getState().panels;
+    ui.getState().setPanel('code', true);
+    expect(ui.getState().panels).toBe(panels);
+    ui.getState().revealControl('chart.layout.background');
+    expect(ui.getState().panels).toEqual({ controls: true, code: true });
+    expect(ui.getState().reveal?.tag).toBe('chart.layout.background');
   });
 });
 

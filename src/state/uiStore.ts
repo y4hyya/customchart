@@ -21,6 +21,14 @@ export interface Notice extends NoticeInput {
   id: number;
 }
 
+/** Which side panels are on screen. The preview always is: with both hidden, only the chart shows. */
+export interface PanelVisibility {
+  controls: boolean;
+  code: boolean;
+}
+
+export const ALL_PANELS: PanelVisibility = { controls: true, code: true };
+
 export interface UiState {
   /** The series card that is open in the controls (one at a time). */
   expandedSeries: string | null;
@@ -35,18 +43,24 @@ export interface UiState {
   notices: readonly Notice[];
   notify: (notice: NoticeInput) => number;
   dismiss: (id: number) => void;
+  panels: PanelVisibility;
+  setPanel: (panel: keyof PanelVisibility, shown: boolean) => void;
 }
 
 /** At most this many notices show at once; older ones make room. */
 const MAX_NOTICES = 4;
 
-export function createUiStore(initialNotices: readonly NoticeInput[] = []) {
+export function createUiStore(
+  initialNotices: readonly NoticeInput[] = [],
+  initialPanels: PanelVisibility = ALL_PANELS,
+) {
   let nextId = 1;
   return createStore<UiState>()((set, get) => ({
     expandedSeries: null,
     hover: null,
     reveal: null,
     notices: initialNotices.map((notice) => ({ ...notice, id: nextId++ })),
+    panels: initialPanels,
     setExpandedSeries(id) {
       set({ expandedSeries: id });
     },
@@ -63,6 +77,8 @@ export function createUiStore(initialNotices: readonly NoticeInput[] = []) {
     },
     revealControl(tag) {
       set({ reveal: { tag, id: nextId++ } });
+      // A clicked code line asks for its control, so hidden options come back to show it.
+      get().setPanel('controls', true);
     },
     revealDone(id) {
       if (get().reveal?.id === id) set({ reveal: null });
@@ -74,6 +90,10 @@ export function createUiStore(initialNotices: readonly NoticeInput[] = []) {
     },
     dismiss(id) {
       set({ notices: get().notices.filter((notice) => notice.id !== id) });
+    },
+    setPanel(panel, shown) {
+      const { panels } = get();
+      if (panels[panel] !== shown) set({ panels: { ...panels, [panel]: shown } });
     },
   }));
 }

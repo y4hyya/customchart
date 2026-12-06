@@ -129,6 +129,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-share.png` });
       await page.keyboard.press('Escape');
     }
+
+    // Both side panels hidden: only the chart.
+    await page.getByRole('button', { name: 'Hide options', exact: true }).click();
+    await page.getByRole('button', { name: 'Hide code', exact: true }).click();
+    await waitForChart(page);
+    await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-chart-only.png` });
+    await page.getByRole('button', { name: 'Show code', exact: true }).click();
+    await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-options-hidden.png` });
   });
 }
 

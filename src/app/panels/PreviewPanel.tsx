@@ -1,5 +1,12 @@
 import { ColorType, type TimeChartOptions } from 'lightweight-charts';
-import { ImageDown, Maximize2 } from 'lucide-react';
+import {
+  ImageDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  UnfoldHorizontal,
+} from 'lucide-react';
 import { useEffect, useMemo, type RefObject } from 'react';
 
 import type { PlainObject } from '../../config/paths.ts';
@@ -10,8 +17,10 @@ import { rootSource, seriesDataFor } from '../../data/seriesData.ts';
 import type { ChartController } from '../../preview/ChartController.ts';
 import { Preview } from '../../preview/Preview.tsx';
 import type { CandleEntry } from '../../state/dataStore.ts';
-import { useData, useServices, useStudio } from '../../state/context.tsx';
+import { useData, useServices, useStudio, useUi } from '../../state/context.tsx';
+import type { PanelVisibility } from '../../state/uiStore.ts';
 import { downloadBlob } from '../code/exporters.ts';
+import { PANEL_IDS } from './layout.ts';
 
 export function PreviewPanel({
   controllerRef,
@@ -50,11 +59,16 @@ export function PreviewPanel({
 
   return (
     <section aria-label="Preview" className="flex min-h-0 min-w-0 flex-col">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-app-border bg-app-panel px-4 text-xs">
-        <span className="font-medium text-app-muted">Preview</span>
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-app-border bg-app-panel px-2 text-xs">
+        <div className="flex items-center gap-1.5">
+          <PanelToggle panel="controls" />
+          <span className="font-medium text-app-muted">Preview</span>
+        </div>
         <div className="flex min-w-0 items-center gap-3">
           {first && <DataStatus source={first} entry={entry} />}
           <PreviewActions controllerRef={controllerRef} />
+          <span className="h-4 w-px shrink-0 bg-app-border" aria-hidden />
+          <PanelToggle panel="code" />
         </div>
       </div>
       <div className="min-h-0 flex-1 p-4">
@@ -79,27 +93,57 @@ export function PreviewPanel({
 /** The file name of the PNG export, like the exported project's. */
 export const PNG_FILE_NAME = 'btcusdt-chart.png';
 
+const ICON_BUTTON =
+  'rounded p-1.5 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:opacity-35';
+
+const PANEL_TOGGLES = {
+  controls: { name: 'options', Hide: PanelLeftClose, Show: PanelLeftOpen },
+  code: { name: 'code', Hide: PanelRightClose, Show: PanelRightOpen },
+} as const;
+
+/** Shows or hides a side panel; with both hidden, only the chart is left. */
+function PanelToggle({ panel }: { panel: keyof PanelVisibility }) {
+  const { ui } = useServices();
+  const shown = useUi((state) => state.panels[panel]);
+  const { name, Hide, Show } = PANEL_TOGGLES[panel];
+  const Icon = shown ? Hide : Show;
+  const label = `${shown ? 'Hide' : 'Show'} ${name}`;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-expanded={shown}
+      aria-controls={PANEL_IDS[panel]}
+      title={label}
+      className={`${ICON_BUTTON} shrink-0`}
+      onClick={() => {
+        ui.getState().setPanel(panel, !shown);
+      }}
+    >
+      <Icon className="size-4" aria-hidden />
+    </button>
+  );
+}
+
 function PreviewActions({ controllerRef }: { controllerRef: RefObject<ChartController | null> }) {
-  const button =
-    'rounded p-1.5 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:opacity-35';
   return (
     <div className="flex items-center gap-0.5">
       <button
         type="button"
         aria-label="Fit the data"
         title="Fit all candles in view"
-        className={button}
+        className={ICON_BUTTON}
         onClick={() => {
           controllerRef.current?.getChart()?.timeScale().fitContent();
         }}
       >
-        <Maximize2 className="size-3.5" aria-hidden />
+        <UnfoldHorizontal className="size-3.5" aria-hidden />
       </button>
       <button
         type="button"
         aria-label="Download PNG"
         title="Download the chart as a PNG image"
-        className={button}
+        className={ICON_BUTTON}
         onClick={() => {
           // With the top layer, so markers drawn on top (zOrder 'top') are in the picture.
           const canvas = controllerRef.current?.getChart()?.takeScreenshot(true);

@@ -7,7 +7,7 @@ import { readRuntimeDefaults } from './config/defaults.ts';
 import { createCodegenStore } from './state/codegenStore.ts';
 import { ServicesProvider, type AppServices } from './state/context.tsx';
 import { createDataStore } from './state/dataStore.ts';
-import { persistState, readCodePrefs } from './state/persistence.ts';
+import { persistState, readCodePrefs, readPanels } from './state/persistence.ts';
 import { createSavedStore } from './state/savedStore.ts';
 import { browserStorage } from './state/storage.ts';
 import { createStudioStore } from './state/studioStore.ts';
@@ -34,7 +34,7 @@ const services: AppServices = {
   studio: createStudioStore(defaults, start.config),
   data: createDataStore(),
   codegen: createCodegenStore(readCodePrefs(storage)),
-  ui: createUiStore(start.notices),
+  ui: createUiStore(start.notices, readPanels(storage)),
   saved,
   storage,
 };

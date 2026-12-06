@@ -10,6 +10,7 @@ import { OptionControl } from '../../ui/controls/OptionControl.tsx';
 import { useControlsSync } from '../code/useControlsSync.ts';
 import { AnnotationsSection } from './AnnotationsSection.tsx';
 import { DataSection } from './DataSection.tsx';
+import { PANEL_IDS } from './layout.ts';
 import { PresetsSection } from './PresetsSection.tsx';
 import {
   annotationCount,
@@ -26,7 +27,7 @@ import {
 import { SeriesSection } from './SeriesSection.tsx';
 import { WatermarkSection } from './WatermarkSection.tsx';
 
-export function ControlsPanel() {
+export function ControlsPanel({ hidden = false }: { hidden?: boolean }) {
   const { studio } = useServices();
   const config = useStudio((state) => state.config);
   const [query, setQuery] = useState('');
@@ -151,6 +152,8 @@ export function ControlsPanel() {
 
   return (
     <aside
+      id={PANEL_IDS.controls}
+      hidden={hidden}
       aria-label="Chart options"
       className="flex min-h-0 flex-col border-r border-app-border bg-app-panel"
     >

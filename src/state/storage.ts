@@ -5,10 +5,14 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
-/** What the app keeps in the browser: the last session, the code panel's choices, saved charts. */
+/**
+ * What the app keeps in the browser: the last session, the code panel's choices, which side
+ * panels show, and the saved charts.
+ */
 export const STORAGE_KEYS = {
   session: 'customchart.session',
   code: 'customchart.code',
+  panels: 'customchart.panels',
   saved: 'customchart.saved',
 } as const;
 
