@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": {
+    "layout": { "background": { "color": "white" }, "textColor": "#333", "fontSize": 13 },
+    "grid": { "vertLines": { "visible": false }, "horzLines": { "style": 1, "color": "#eeeeee" } },
+    "crosshair": { "mode": 2 },
+    "rightPriceScale": { "borderVisible": false },
+    "timeScale": { "borderVisible": false }
+  },
+  "panes": [{ "id": "main" }],
+  "series": [
+    {
+      "id": "close",
+      "type": "Line",
+      "paneId": "main",
+      "dataSourceId": "btcusdt",
+      "options": { "color": "#2962FF", "lineWidth": 2, "lineType": 2, "priceLineVisible": false },
+      "markers": [],
+      "priceLines": []
+    }
+  ],
+  "dataSources": {
+    "btcusdt": { "kind": "binance", "symbol": "BTCUSDT", "interval": "1d", "limit": 200 }
+  }
+}

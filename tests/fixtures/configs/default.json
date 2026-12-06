@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": { "timeScale": { "timeVisible": true } },
+  "panes": [{ "id": "main" }],
+  "series": [
+    {
+      "id": "candles",
+      "type": "Candlestick",
+      "paneId": "main",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [],
+      "priceLines": []
+    }
+  ],
+  "dataSources": {
+    "btcusdt": { "kind": "binance", "symbol": "BTCUSDT", "interval": "1h", "limit": 500 }
+  }
+}

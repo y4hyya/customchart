@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+import { APP_ORIGIN, APP_PORT } from './tests/support/origins.ts';
+
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -12,13 +13,13 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: `http://localhost:${String(PORT)}`,
+    baseURL: APP_ORIGIN,
     trace: 'retain-on-failure',
   },
   webServer: {
     // Always test a fresh production build.
-    command: `npm run build && npm run preview -- --port ${String(PORT)} --strictPort`,
-    url: `http://localhost:${String(PORT)}`,
+    command: `npm run build && npm run preview -- --port ${String(APP_PORT)} --strictPort`,
+    url: APP_ORIGIN,
     reuseExistingServer: false,
     timeout: 180_000,
   },

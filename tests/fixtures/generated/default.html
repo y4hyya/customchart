@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BTCUSDT chart</title>
+    <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+      body {
+        margin: 0;
+      }
+      #chart {
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chart"></div>
+    <script>
+      const { createChart, CandlestickSeries } = LightweightCharts;
+
+      const chart = createChart(document.getElementById('chart'), {
+        autoSize: true,
+        timeScale: {
+          timeVisible: true,
+        },
+      });
+
+      const candlestickSeries = chart.addSeries(CandlestickSeries);
+
+      // BTCUSDT candles from Binance. Replace this function to chart your own data.
+      async function loadCandles() {
+        const params = new URLSearchParams({
+          symbol: 'BTCUSDT',
+          interval: '1h',
+          limit: '500',
+        });
+        const url = `https://data-api.binance.vision/api/v3/klines?${params}`;
+        const response = await fetch(url);
+        const klines = await response.json();
+        return klines.map((kline) => ({
+          time: Math.floor(kline[0] / 1000),
+          open: Number(kline[1]),
+          high: Number(kline[2]),
+          low: Number(kline[3]),
+          close: Number(kline[4]),
+          volume: Number(kline[5]),
+        }));
+      }
+
+      loadCandles().then((candles) => {
+        candlestickSeries.setData(candles);
+      });
+    </script>
+  </body>
+</html>

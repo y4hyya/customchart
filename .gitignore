@@ -14,3 +14,4 @@ blob-report/
 .claude/*
 !.claude/skills/
 artifacts/
+.vitest/

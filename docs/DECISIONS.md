@@ -41,8 +41,13 @@ These were checked in the installed package, not recalled from memory.
   (`'top' | 'aboveSeries' | 'normal'`).
 - **PNG export** uses `takeScreenshot(true)`. Otherwise top-layer primitives, such as markers with
   `zOrder: 'top'`, are missing.
-- **Standalone build:** `window.LightweightCharts` is an `Object.freeze`d namespace, so test
-  wrappers use a `Proxy`.
+- **Standalone build:** it assigns a frozen namespace once:
+  `window.LightweightCharts = Object.freeze({...})`. A `Proxy` can't wrap it (proxies must return
+  frozen properties unchanged), so the round-trip test traps that assignment with a setter and swaps
+  in a plain copy whose `createChart` records the chart.
+- **Pane stretch factors:** the default pane starts at stretch factor 2 (`DEFAULT_STRETCH_FACTOR * 2`
+  in the model's constructor); panes added later start at 1. Both are read at runtime. The
+  round-trip test caught the preview resetting the main pane to 1.
 - **Docs anchors are lowercase:** `…/docs/api/interfaces/LayoutOptions#attributionlogo`.
 - **Binance:** both hosts answer with `Access-Control-Allow-Origin: *`, including for `Origin: null`,
   so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions

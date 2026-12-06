@@ -9,3 +9,5 @@ src/registry/generated
 docs/SPEC.md
 .claude
 skills-lock.json
+tests/fixtures/generated
+.vitest

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BTCUSDT chart</title>
+    <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+      body {
+        margin: 0;
+      }
+      #chart {
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chart"></div>
+    <script>
+      const { createChart, LineSeries, CrosshairMode, LineStyle, LineType } =
+        LightweightCharts;
+
+      const chart = createChart(document.getElementById('chart'), {
+        autoSize: true,
+        layout: {
+          background: {
+            color: 'white',
+          },
+          textColor: '#333',
+          fontSize: 13,
+        },
+        grid: {
+          vertLines: {
+            visible: false,
+          },
+          horzLines: {
+            style: LineStyle.Dotted,
+            color: '#eeeeee',
+          },
+        },
+        crosshair: {
+          mode: CrosshairMode.Hidden,
+        },
+        rightPriceScale: {
+          borderVisible: false,
+        },
+        timeScale: {
+          borderVisible: false,
+        },
+      });
+
+      const lineSeries = chart.addSeries(LineSeries, {
+        color: '#2962FF',
+        lineWidth: 2,
+        lineType: LineType.Curved,
+        priceLineVisible: false,
+      });
+
+      // BTCUSDT candles from Binance. Replace this function to chart your own data.
+      async function loadCandles() {
+        const params = new URLSearchParams({
+          symbol: 'BTCUSDT',
+          interval: '1d',
+          limit: '200',
+        });
+        const url = `https://data-api.binance.vision/api/v3/klines?${params}`;
+        const response = await fetch(url);
+        const klines = await response.json();
+        return klines.map((kline) => ({
+          time: Math.floor(kline[0] / 1000),
+          open: Number(kline[1]),
+          high: Number(kline[2]),
+          low: Number(kline[3]),
+          close: Number(kline[4]),
+          volume: Number(kline[5]),
+        }));
+      }
+
+      loadCandles().then((candles) => {
+        lineSeries.setData(candles.map(toLineData));
+      });
+
+      // Line-style series plot the close price.
+      function toLineData(candle) {
+        return { time: candle.time, value: candle.close };
+      }
+    </script>
+  </body>
+</html>
