@@ -8,9 +8,16 @@ import {
 } from 'lightweight-charts';
 
 import { defaultStretchFactor, type RuntimeDefaults } from '../config/defaults.ts';
-import { CREATION_ONLY_CHART_PATHS, SERIES_DEFINITIONS } from '../config/library.ts';
+import { REBUILD_CHART_PATHS, SERIES_DEFINITIONS, WHOLE_CHART_GROUPS } from '../config/library.ts';
 import { diffLeaves } from '../config/normalize.ts';
-import { deepClone, deepEqual, getPath, setPath, type PlainObject } from '../config/paths.ts';
+import {
+  deepClone,
+  deepEqual,
+  getPath,
+  isPlainObject,
+  setPath,
+  type PlainObject,
+} from '../config/paths.ts';
 import type { ChartPlan, SeriesPlan } from '../config/plan.ts';
 import { takeChartSnapshot, type ChartSnapshot } from './chartSnapshot.ts';
 
@@ -32,20 +39,22 @@ export type OptionsPatchResult = { kind: 'patch'; patch: PlainObject } | { kind:
  * passing their default explicitly. Some changes can't be made in place, so a rebuild is asked for:
  * - the default is `undefined`, because the library's merge() skips undefined and the old value
  *   would stick (e.g. `timeScale.rightOffsetPixels`, `timeScale.tickMarkFormatter`);
- * - the option only works at creation (e.g. `layout.colorSpace`).
+ * - the option only works at creation (e.g. `layout.colorSpace`), or decides where new series go.
+ * Groups the library only accepts whole (`scaleMargins`) are sent complete.
  */
 export function optionsPatch(
   previous: unknown,
   next: unknown,
   defaults: unknown,
-  creationOnly: readonly string[] = [],
+  rebuildPaths: readonly string[] = [],
+  wholeGroups: readonly string[] = [],
 ): OptionsPatchResult {
   const patch: PlainObject = {};
   for (const change of diffLeaves(previous, next)) {
-    const isCreationOnly = creationOnly.some(
+    const needsRebuild = rebuildPaths.some(
       (path) => change.path === path || change.path.startsWith(`${path}.`),
     );
-    if (isCreationOnly) return { kind: 'rebuild' };
+    if (needsRebuild) return { kind: 'rebuild' };
     if (change.next !== undefined) {
       setPath(patch, change.path, change.next);
       continue;
@@ -53,6 +62,16 @@ export function optionsPatch(
     const fallback = getPath(defaults, change.path);
     if (fallback === undefined) return { kind: 'rebuild' };
     setPath(patch, change.path, deepClone(fallback));
+  }
+  for (const group of wholeGroups) {
+    const partial = getPath(patch, group);
+    if (isPlainObject(partial)) {
+      const full = {
+        ...(getPath(defaults, group) as PlainObject),
+        ...(getPath(next, group) as PlainObject | undefined),
+      };
+      setPath(patch, group, deepClone(full));
+    }
   }
   return { kind: 'patch', patch };
 }
@@ -130,7 +149,12 @@ export class ChartController {
   }
 
   private rebuild(plan: ChartPlan, data: SeriesDataMap): void {
-    const range = this.chart?.timeScale().getVisibleLogicalRange() ?? null;
+    // Keep the user's zoom and scroll, unless the data changed: then a stale range could point
+    // past the new bars, and the fresh chart should open on the latest bars like the export does.
+    const sameData = plan.series.every(
+      (series) => this.series.get(series.id)?.data === data.get(series.id),
+    );
+    const range = sameData ? (this.chart?.timeScale().getVisibleLogicalRange() ?? null) : null;
     this.chart?.remove();
     this.chart = null;
     const chart = this.build(plan, data);
@@ -152,20 +176,25 @@ export class ChartController {
         previous.chart,
         plan.chart,
         this.defaults.chart,
-        CREATION_ONLY_CHART_PATHS,
+        REBUILD_CHART_PATHS,
+        WHOLE_CHART_GROUPS,
       );
       if (result.kind === 'rebuild') return false;
       if (Object.keys(result.patch).length > 0) chart.applyOptions(deepClone(result.patch));
     }
 
-    this.syncSeries(chart, plan, data);
+    const replacedData = this.syncSeries(chart, plan, data);
+    // New bars (another interval or window) open on the latest bars, as a fresh chart would.
+    if (replacedData) chart.timeScale().resetTimeScale();
     this.syncPanes(chart, plan);
     this.plan = plan;
     this.data = data;
     return true;
   }
 
-  private syncSeries(chart: IChartApi, plan: ChartPlan, data: SeriesDataMap): void {
+  /** Returns true when a series that already had data got different data. */
+  private syncSeries(chart: IChartApi, plan: ChartPlan, data: SeriesDataMap): boolean {
+    let replacedData = false;
     const wanted = new Set(plan.series.map((series) => series.id));
     for (const [id, mounted] of this.series) {
       if (!wanted.has(id)) {
@@ -194,10 +223,14 @@ export class ChartController {
       }
       if (Object.keys(result.patch).length > 0) mounted.api.applyOptions(deepClone(result.patch));
       if (mounted.plan.paneIndex !== next.paneIndex) mounted.api.moveToPane(next.paneIndex);
-      if (nextData && nextData !== mounted.data) mounted.api.setData(nextData as SeriesData);
+      if (nextData && nextData !== mounted.data) {
+        if (mounted.data) replacedData = true;
+        mounted.api.setData(nextData as SeriesData);
+      }
       this.series.set(next.id, { plan: next, api: mounted.api, data: nextData });
     }
     this.syncSeriesOrder(plan);
+    return replacedData;
   }
 
   private addSeries(

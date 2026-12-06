@@ -48,6 +48,17 @@ These were checked in the installed package, not recalled from memory.
 - **Pane stretch factors:** the default pane starts at stretch factor 2 (`DEFAULT_STRETCH_FACTOR * 2`
   in the model's constructor); panes added later start at 1. Both are read at runtime. The
   round-trip test caught the preview resetting the main pane to 1.
+- **Price scale quirks** (all found by the property test):
+  - `applyOptions` reads both `scaleMargins.top` and `.bottom` with `ensureDefined()`, so a partial
+    group throws; creation merges defaults first, so the exported code may stay partial.
+  - It throws when `top + bottom > 1`, after it has already merged the values. The store refuses
+    such edits (`src/config/constraints.ts`).
+  - At creation, the Percentage and IndexedTo100 modes force `autoScale` on; a later `applyOptions`
+    can turn it off. The preview rebuilds on mode/autoScale changes so it can't depend on edit
+    order.
+  - A new series without a `priceScaleId` goes to the only visible default scale, else to
+    `defaultVisiblePriceScaleId`. Existing series don't move when those options change, so the
+    preview rebuilds.
 - **Docs anchors are lowercase:** `…/docs/api/interfaces/LayoutOptions#attributionlogo`.
 - **Binance:** both hosts answer with `Access-Control-Allow-Origin: *`, including for `Origin: null`,
   so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions

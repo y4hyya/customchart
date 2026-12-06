@@ -47,6 +47,13 @@ describe('studio store', () => {
     expect(store.getState().config.chart).toEqual({ layout: { fontSize: 14 } });
   });
 
+  it('refuses margins the library would throw on', () => {
+    const store = createStudioStore(defaults, createInitialConfig());
+    store.getState().setChartOption('rightPriceScale.scaleMargins.top', 0.5);
+    store.getState().setChartOption('rightPriceScale.scaleMargins.bottom', 0.6);
+    expect(store.getState().config.chart.rightPriceScale?.scaleMargins).toEqual({ top: 0.5 });
+  });
+
   it('keeps unchanged parts of the config by reference', () => {
     const store = createStudioStore(defaults, createInitialConfig());
     const before = store.getState().config;

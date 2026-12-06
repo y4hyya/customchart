@@ -78,3 +78,9 @@ body {
   opacity: 0.7;
   user-select: none;
 }
+
+/* Shows through transparent and semi-transparent color swatches. */
+.checkerboard {
+  background-image: repeating-conic-gradient(#d4d4d8 0% 25%, #ffffff 0% 50%);
+  background-size: 8px 8px;
+}

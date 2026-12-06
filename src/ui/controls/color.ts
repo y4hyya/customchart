@@ -1,23 +1,30 @@
-let context: CanvasRenderingContext2D | null | undefined;
+import { colord, extend, type RgbaColor } from 'colord';
+import namesPlugin from 'colord/plugins/names';
 
-/** Any CSS color the browser understands: hex (3/4/6/8 digits), rgb(), rgba(), hsl(), names. */
+extend([namesPlugin]);
+
+/** Any CSS color colord understands: hex (3/4/6/8 digits), rgb(), rgba(), hsl(), hsla(), names. */
 export function isValidColor(value: string): boolean {
-  return value.trim() !== '' && CSS.supports('color', value);
+  return value.trim() !== '' && colord(value.trim()).isValid();
+}
+
+export function toRgba(value: string): RgbaColor {
+  return colord(value).toRgb();
 }
 
 /**
- * `#rrggbb` for the native color input, which accepts nothing else. Alpha is dropped. The canvas
- * normalizes any CSS color for us, so no color library is needed for this.
+ * Formats a picked color the way the user wrote the current one, so a value typed as `rgba()`
+ * stays `rgba()` and hex stays hex. Named colors become hex, since names can't carry every color.
  */
-export function toHexColor(color: string): string {
-  context ??= document.createElement('canvas').getContext('2d');
-  if (!context) return '#000000';
-  context.fillStyle = '#000000';
-  context.fillStyle = color;
-  const normalized = context.fillStyle;
-  if (typeof normalized !== 'string') return '#000000';
-  if (normalized.startsWith('#')) return normalized;
-  const channels = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(normalized)?.slice(1, 4) ?? [];
-  if (channels.length !== 3) return '#000000';
-  return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`;
+export function formatLike(previous: string, color: RgbaColor): string {
+  const next = colord(color);
+  const format = previous.trim().toLowerCase();
+  if (format.startsWith('rgb')) return next.toRgbString();
+  if (format.startsWith('hsl')) return next.toHslString();
+  return next.toHex();
+}
+
+/** `#rrggbb` (alpha dropped), for places that need an opaque preview color. */
+export function toOpaqueHex(value: string): string {
+  return colord(value).alpha(1).toHex();
 }

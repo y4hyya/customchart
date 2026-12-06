@@ -34,3 +34,33 @@ export const CREATION_ONLY_CHART_PATHS = [
   'layout.colorParsers',
   'addDefaultPane',
 ];
+
+/**
+ * Chart options the preview can't change in place without drifting from a freshly created chart
+ * (which is what the exported code builds). The preview rebuilds instead, keeping the visible range.
+ */
+export const REBUILD_CHART_PATHS = [
+  ...CREATION_ONLY_CHART_PATHS,
+  // They decide which price scale a new series lands on (the model's
+  // defaultVisiblePriceScaleId()); existing series don't move.
+  'leftPriceScale.visible',
+  'rightPriceScale.visible',
+  'defaultVisiblePriceScaleId',
+  // At creation the library forces autoScale on for the Percentage and IndexedTo100 modes, but a
+  // later applyOptions() can turn it off, so in-place edits would depend on their order.
+  'leftPriceScale.mode',
+  'leftPriceScale.autoScale',
+  'rightPriceScale.mode',
+  'rightPriceScale.autoScale',
+];
+
+/**
+ * Option groups the library only accepts whole in `applyOptions()`: it reads both margins with
+ * `ensureDefined()`, so `{ scaleMargins: { top: 0 } }` alone throws. Creation merges defaults first,
+ * so only in-place updates need the complete group.
+ */
+export const WHOLE_CHART_GROUPS = [
+  'leftPriceScale.scaleMargins',
+  'rightPriceScale.scaleMargins',
+  'overlayPriceScales.scaleMargins',
+];

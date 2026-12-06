@@ -128,4 +128,57 @@ describe('ChartController', () => {
     controller.apply(buildPlan(config), data);
     expect(pane()?.getStretchFactor()).toBe(defaults.panes.mainStretchFactor);
   });
+
+  it('opens on the latest bars when the data changes, like a fresh chart', async () => {
+    const frames = async (count = 3) => {
+      for (let i = 0; i < count; i += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    };
+    const bars = (length: number) =>
+      Array.from({ length }, (_, i) => ({
+        time: (1_700_000_000 + i * 3600) as UTCTimestamp,
+        open: 100,
+        high: 110,
+        low: 90,
+        close: 105,
+      }));
+    const freshRange = async (plan: ReturnType<typeof buildPlan>, series: SeriesDataMap) => {
+      const other = document.createElement('div');
+      other.style.cssText = 'width:600px;height:400px';
+      document.body.append(other);
+      const fresh = new ChartController(defaults);
+      fresh.mount(other);
+      fresh.apply(plan, series);
+      await frames();
+      const range = fresh.getChart()?.timeScale().getVisibleLogicalRange();
+      fresh.destroy();
+      other.remove();
+      return range;
+    };
+    const visibleRange = () => controller.getChart()?.timeScale().getVisibleLogicalRange();
+
+    const plan = buildPlan(createInitialConfig());
+    controller.apply(plan, new Map([['candles', bars(400)]]));
+    await frames();
+    controller.getChart()?.timeScale().scrollToPosition(-300, false);
+    await frames();
+
+    // In place: same plan, new data.
+    const short = new Map([['candles', bars(40)]]);
+    controller.apply(plan, short);
+    await frames();
+    expect(visibleRange()).toEqual(await freshRange(plan, short));
+
+    // Through a rebuild (a creation-only option changed) with new data.
+    controller.getChart()?.timeScale().scrollToPosition(-20, false);
+    await frames();
+    const rebuilt = buildPlan(
+      withChart(createInitialConfig(), { layout: { colorSpace: 'display-p3' } }),
+    );
+    const long = new Map([['candles', bars(400)]]);
+    controller.apply(rebuilt, long);
+    await frames();
+    expect(visibleRange()).toEqual(await freshRange(rebuilt, long));
+  });
 });

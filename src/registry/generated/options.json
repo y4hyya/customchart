@@ -1,0 +1,3808 @@
+{
+  "libVersion": "5.3.0",
+  "chart": [
+    {
+      "path": "timeScale.tickMarkFormatter",
+      "interface": "TimeScaleOptions",
+      "property": "tickMarkFormatter",
+      "description": "Tick marks formatter can be used to customize tick marks labels on the time axis.",
+      "type": {
+        "kind": "function",
+        "text": "TickMarkFormatter"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "timeScale.rightOffset",
+      "interface": "HorzScaleOptions",
+      "property": "rightOffset",
+      "description": "The margin space in bars from the right side of the chart.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`0`"
+    },
+    {
+      "path": "timeScale.rightOffsetPixels",
+      "interface": "HorzScaleOptions",
+      "property": "rightOffsetPixels",
+      "description": "The margin space in pixels from the right side of the chart.\nThis option has priority over `rightOffset`.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "timeScale.barSpacing",
+      "interface": "HorzScaleOptions",
+      "property": "barSpacing",
+      "description": "The space between bars in pixels.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`6`"
+    },
+    {
+      "path": "timeScale.minBarSpacing",
+      "interface": "HorzScaleOptions",
+      "property": "minBarSpacing",
+      "description": "The minimum space between bars in pixels.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`0.5`"
+    },
+    {
+      "path": "timeScale.maxBarSpacing",
+      "interface": "HorzScaleOptions",
+      "property": "maxBarSpacing",
+      "description": "The maximum space between bars in pixels.\n\nHas no effect if value is set to `0`.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`0`"
+    },
+    {
+      "path": "timeScale.fixLeftEdge",
+      "interface": "HorzScaleOptions",
+      "property": "fixLeftEdge",
+      "description": "Prevent scrolling to the left of the first bar.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.fixRightEdge",
+      "interface": "HorzScaleOptions",
+      "property": "fixRightEdge",
+      "description": "Prevent scrolling to the right of the most recent bar.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.lockVisibleTimeRangeOnResize",
+      "interface": "HorzScaleOptions",
+      "property": "lockVisibleTimeRangeOnResize",
+      "description": "Prevent changing the visible time range during chart resizing.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.rightBarStaysOnScroll",
+      "interface": "HorzScaleOptions",
+      "property": "rightBarStaysOnScroll",
+      "description": "Prevent the hovered bar from moving when scrolling.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.borderVisible",
+      "interface": "HorzScaleOptions",
+      "property": "borderVisible",
+      "description": "Show the time scale border.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "timeScale.borderColor",
+      "interface": "HorzScaleOptions",
+      "property": "borderColor",
+      "description": "The time scale border color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#2B2B43'`"
+    },
+    {
+      "path": "timeScale.visible",
+      "interface": "HorzScaleOptions",
+      "property": "visible",
+      "description": "Show the time scale.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "timeScale.timeVisible",
+      "interface": "HorzScaleOptions",
+      "property": "timeVisible",
+      "description": "Show the time, not just the date, in the time scale and vertical crosshair label.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.secondsVisible",
+      "interface": "HorzScaleOptions",
+      "property": "secondsVisible",
+      "description": "Show seconds in the time scale and vertical crosshair label in `hh:mm:ss` format for intraday data.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "timeScale.shiftVisibleRangeOnNewBar",
+      "interface": "HorzScaleOptions",
+      "property": "shiftVisibleRangeOnNewBar",
+      "description": "Shift the visible range to the right (into the future) by the number of new bars when new data is added.\n\nNote that this only applies when the last bar is visible.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "timeScale.allowShiftVisibleRangeOnWhitespaceReplacement",
+      "interface": "HorzScaleOptions",
+      "property": "allowShiftVisibleRangeOnWhitespaceReplacement",
+      "description": "Allow the visible range to be shifted to the right when a new bar is added which\nis replacing an existing whitespace time point on the chart.\n\nNote that this only applies when the last bar is visible & `shiftVisibleRangeOnNewBar` is enabled.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.ticksVisible",
+      "interface": "HorzScaleOptions",
+      "property": "ticksVisible",
+      "description": "Draw small vertical line on time axis labels.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "timeScale.tickMarkMaxCharacterLength",
+      "interface": "HorzScaleOptions",
+      "property": "tickMarkMaxCharacterLength",
+      "description": "Maximum tick mark label length. Used to override the default 8 character maximum length.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "timeScale.uniformDistribution",
+      "interface": "HorzScaleOptions",
+      "property": "uniformDistribution",
+      "description": "Changes horizontal scale marks generation.\nWith this flag equal to `true`, marks of the same weight are either all drawn or none are drawn at all.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false
+    },
+    {
+      "path": "timeScale.minimumHeight",
+      "interface": "HorzScaleOptions",
+      "property": "minimumHeight",
+      "description": "Define a minimum height for the time scale.\nNote: This value will be exceeded if the\ntime scale needs more space to display it's contents.\n\nSetting a minimum height could be useful for ensuring that\nmultiple charts positioned in a horizontal stack each have\nan identical time scale height, or for plugins which\nrequire a bit more space within the time scale pane.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "0"
+    },
+    {
+      "path": "timeScale.allowBoldLabels",
+      "interface": "HorzScaleOptions",
+      "property": "allowBoldLabels",
+      "description": "Allow major time scale labels to be rendered in a bolder font weight.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "true"
+    },
+    {
+      "path": "timeScale.ignoreWhitespaceIndices",
+      "interface": "HorzScaleOptions",
+      "property": "ignoreWhitespaceIndices",
+      "description": "Ignore time scale points containing only whitespace (for all series) when\ndrawing grid lines, tick marks, and snapping the crosshair to time scale points.\n\nFor the yield curve chart type it defaults to `true`.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "timeScale.enableConflation",
+      "interface": "HorzScaleOptions",
+      "property": "enableConflation",
+      "description": "Enable data conflation for performance optimization when bar spacing is very small.\nWhen enabled, multiple data points are automatically combined into single points\nwhen they would be rendered in less than 0.5 pixels of screen space.\nThis significantly improves rendering performance for large datasets when zoomed out.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "timeScale.conflationThresholdFactor",
+      "interface": "HorzScaleOptions",
+      "property": "conflationThresholdFactor",
+      "description": "Smoothing factor for conflation thresholds. Controls how aggressively conflation is applied.\nThis can be used to create smoother-looking charts, especially useful for sparklines and small charts.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed, creating smoother but less detailed charts.\nThis is particularly useful for sparklines and small charts where smooth appearance is prioritized over showing every data point.\n\nNote: Should be used with continuous series types (line, area, baseline) for best visual results.\nCandlestick and bar series may look less natural with high smoothing factors.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true,
+      "defaultValue": "1.0"
+    },
+    {
+      "path": "timeScale.precomputeConflationOnInit",
+      "interface": "HorzScaleOptions",
+      "property": "precomputeConflationOnInit",
+      "description": "Precompute conflation chunks for common levels right after data load.\nWhen enabled, the system will precompute conflation data in the background,\nwhich improves performance when zooming out but increases initial load time\nand memory usage.\n\nPerformance impact:\n- Initial load: +100-500ms depending on dataset size\n- Memory usage: +20-50% of original dataset size\n- Zoom performance: Significant improvement (10-100x faster)\n\nRecommended for: Large datasets (\\>10K points) on machines with sufficient memory",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "timeScale.precomputeConflationPriority",
+      "interface": "HorzScaleOptions",
+      "property": "precomputeConflationPriority",
+      "description": "Priority used for background precompute tasks when the Prioritized Task Scheduling API is available.\n\nOptions:\n- 'background': Lowest priority, tasks run only when the browser is idle\n- 'user-visible': Medium priority, tasks run when they might affect visible content\n- 'user-blocking': Highest priority, tasks run immediately and may block user interaction\n\nRecommendation: Use 'background' for most cases to avoid impacting user experience.\nOnly use higher priorities if conflation is critical for your application's functionality.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "background",
+          "user-visible",
+          "user-blocking"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "'background'"
+    },
+    {
+      "path": "localization.timeFormatter",
+      "interface": "LocalizationOptions",
+      "property": "timeFormatter",
+      "description": "Override formatting of the time scale crosshair label.\n\nSet to `null` to remove a previously set formatter and fall back to the built-in formatting.",
+      "type": {
+        "kind": "function",
+        "text": "TimeFormatterFn<Time>"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "localization.dateFormat",
+      "interface": "LocalizationOptions",
+      "property": "dateFormat",
+      "description": "Date formatting string.\n\nCan contain `yyyy`, `yy`, `MMMM`, `MMM`, `MM` and `dd` literals which will be replaced with corresponding date's value.\n\nIgnored if {@link timeFormatter} has been specified.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'dd MMM \\'yy'`"
+    },
+    {
+      "path": "localization.locale",
+      "interface": "LocalizationOptionsBase",
+      "property": "locale",
+      "description": "Current locale used to format dates. Uses the browser's language settings by default.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`navigator.language`"
+    },
+    {
+      "path": "localization.priceFormatter",
+      "interface": "LocalizationOptionsBase",
+      "property": "priceFormatter",
+      "description": "Override formatting of the price scale tick marks, labels and crosshair labels. Can be used for cases that can't be covered with built-in price formats.\n\nSet to `null` to remove a previously set formatter and fall back to the built-in formatting.",
+      "type": {
+        "kind": "function",
+        "text": "PriceFormatterFn"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "localization.tickmarksPriceFormatter",
+      "interface": "LocalizationOptionsBase",
+      "property": "tickmarksPriceFormatter",
+      "description": "Overrides the formatting of price scale tick marks. Use this to define formatting rules based on all provided price values.\n\nSet to `null` to remove a previously set formatter and fall back to the built-in formatting.",
+      "type": {
+        "kind": "function",
+        "text": "TickmarksPriceFormatterFn"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "localization.percentageFormatter",
+      "interface": "LocalizationOptionsBase",
+      "property": "percentageFormatter",
+      "description": "Overrides the formatting of percentage scale tick marks.\n\nSet to `null` to remove a previously set formatter and fall back to the built-in formatting.",
+      "type": {
+        "kind": "function",
+        "text": "PercentageFormatterFn"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "localization.tickmarksPercentageFormatter",
+      "interface": "LocalizationOptionsBase",
+      "property": "tickmarksPercentageFormatter",
+      "description": "Override formatting of the percentage scale tick marks. Can be used if formatting should be adjusted based on all the values being formatted\n\nSet to `null` to remove a previously set formatter and fall back to the built-in formatting.",
+      "type": {
+        "kind": "function",
+        "text": "TickmarksPercentageFormatterFn"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "width",
+      "interface": "ChartOptionsBase",
+      "property": "width",
+      "description": "Width of the chart in pixels",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "If `0` (default) or none value provided, then a size of the widget will be calculated based its container's size."
+    },
+    {
+      "path": "height",
+      "interface": "ChartOptionsBase",
+      "property": "height",
+      "description": "Height of the chart in pixels",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "If `0` (default) or none value provided, then a size of the widget will be calculated based its container's size."
+    },
+    {
+      "path": "autoSize",
+      "interface": "ChartOptionsBase",
+      "property": "autoSize",
+      "description": "Setting this flag to `true` will make the chart watch the chart container's size and automatically resize the chart to fit its container whenever the size changes.\n\nThis feature requires [`ResizeObserver`](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) class to be available in the global scope.\nNote that calling code is responsible for providing a polyfill if required. If the global scope does not have `ResizeObserver`, a warning will appear and the flag will be ignored.\n\nPlease pay attention that `autoSize` option and explicit sizes options `width` and `height` don't conflict with one another.\nIf you specify `autoSize` flag, then `width` and `height` options will be ignored unless `ResizeObserver` has failed. If it fails then the values will be used as fallback.\n\nThe flag `autoSize` could also be set with and unset with `applyOptions` function.\n```js\nconst chart = LightweightCharts.createChart(document.body, {\n    autoSize: true,\n});\n```",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false
+    },
+    {
+      "path": "layout.background",
+      "interface": "LayoutOptions",
+      "property": "background",
+      "description": "Chart and scales background color.",
+      "type": {
+        "kind": "union",
+        "text": "Background"
+      },
+      "optional": false,
+      "defaultValue": "`{ type: ColorType.Solid, color: '#FFFFFF' }`"
+    },
+    {
+      "path": "layout.textColor",
+      "interface": "LayoutOptions",
+      "property": "textColor",
+      "description": "Color of text on the scales.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#191919'`"
+    },
+    {
+      "path": "layout.fontSize",
+      "interface": "LayoutOptions",
+      "property": "fontSize",
+      "description": "Font size of text on scales in pixels.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`12`"
+    },
+    {
+      "path": "layout.fontFamily",
+      "interface": "LayoutOptions",
+      "property": "fontFamily",
+      "description": "Font family of text on the scales.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif`"
+    },
+    {
+      "path": "layout.panes.enableResize",
+      "interface": "LayoutPanesOptions",
+      "property": "enableResize",
+      "description": "Enable panes resizing",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "layout.panes.separatorColor",
+      "interface": "LayoutPanesOptions",
+      "property": "separatorColor",
+      "description": "Color of pane separator",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`#2B2B43`"
+    },
+    {
+      "path": "layout.panes.separatorHoverColor",
+      "interface": "LayoutPanesOptions",
+      "property": "separatorHoverColor",
+      "description": "Color of pane separator background applied on hover",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`rgba(178, 181, 189, 0.2)`"
+    },
+    {
+      "path": "layout.attributionLogo",
+      "interface": "LayoutOptions",
+      "property": "attributionLogo",
+      "description": "Display the TradingView attribution logo on the main chart pane.\n\nThe licence for library specifies that you add the \"attribution notice\"\nfrom the NOTICE file to your code and a link to https://www.tradingview.com/ to\nthe page of your website or mobile application that is available to your users.\nUsing this attribution logo is sufficient for meeting this linking requirement.\nHowever, if you already fulfill this requirement then you can disable this\nattribution logo.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "true"
+    },
+    {
+      "path": "layout.colorSpace",
+      "interface": "LayoutOptions",
+      "property": "colorSpace",
+      "description": "Specifies the color space of the rendering context for the internal\ncanvas elements.\n\nNote: this option should only be specified during the chart creation\nand not changed at a later stage by using `applyOptions`.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "display-p3",
+          "srgb"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`srgb`\n\nSee [HTMLCanvasElement: getContext() method - Web APIs | MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext#colorspace) for more info"
+    },
+    {
+      "path": "layout.colorParsers",
+      "interface": "LayoutOptions",
+      "property": "colorParsers",
+      "description": "Array of custom color parser functions to handle color formats outside of standard sRGB values.\nEach parser function takes a string input and should return either:\n- An {@link Rgba} array [r,g,b,a] for valid colors (with values 0-255 for rgb and 0-1 for a)\n- null if the parser cannot handle that color string, allowing the next parser to attempt it\n\nParsers are tried in order until one returns a non-null result. This allows chaining multiple\nparsers to handle different color space formats.\n\nNote: this option should only be specified during the chart creation\nand not changed at a later stage by using `applyOptions`.\n\nThe library already supports these color formats by default:\n- Hex colors (#RGB, #RGBA, #RRGGBB, #RRGGBBAA)\n- RGB/RGBA functions (rgb(), rgba())\n- HSL/HSLA functions (hsl(), hsla())\n- HWB function (hwb())\n- Named colors (red, blue, etc.)\n- 'transparent' keyword\n\nCustom parsers are only needed for other color spaces like:\n- Display P3: color(display-p3 r g b)\n- CIE Lab: lab(l a b)\n- LCH: lch(l c h)\n- Oklab: oklab(l a b)\n- Oklch: oklch(l c h)\n- ...",
+      "type": {
+        "kind": "array",
+        "text": "CustomColorParser[]"
+      },
+      "optional": false
+    },
+    {
+      "path": "leftPriceScale.autoScale",
+      "interface": "PriceScaleOptions",
+      "property": "autoScale",
+      "description": "Autoscaling is a feature that automatically adjusts a price scale to fit the visible range of data.\nNote that overlay price scales are always auto-scaled.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "leftPriceScale.mode",
+      "interface": "PriceScaleOptions",
+      "property": "mode",
+      "description": "Price scale mode.",
+      "type": {
+        "kind": "enum",
+        "name": "PriceScaleMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link PriceScaleMode.Normal}"
+    },
+    {
+      "path": "leftPriceScale.invertScale",
+      "interface": "PriceScaleOptions",
+      "property": "invertScale",
+      "description": "Invert the price scale, so that a upwards trend is shown as a downwards trend and vice versa.\nAffects both the price scale and the data on the chart.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "leftPriceScale.alignLabels",
+      "interface": "PriceScaleOptions",
+      "property": "alignLabels",
+      "description": "Align price scale labels to prevent them from overlapping.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "leftPriceScale.scaleMargins.top",
+      "interface": "PriceScaleMargins",
+      "property": "top",
+      "description": "Top margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "leftPriceScale.scaleMargins.bottom",
+      "interface": "PriceScaleMargins",
+      "property": "bottom",
+      "description": "Bottom margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "leftPriceScale.borderVisible",
+      "interface": "PriceScaleOptions",
+      "property": "borderVisible",
+      "description": "Set true to draw a border between the price scale and the chart area.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "leftPriceScale.borderColor",
+      "interface": "PriceScaleOptions",
+      "property": "borderColor",
+      "description": "Price scale border color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#2B2B43'`"
+    },
+    {
+      "path": "leftPriceScale.textColor",
+      "interface": "PriceScaleOptions",
+      "property": "textColor",
+      "description": "Price scale text color.\nIf not provided {@link LayoutOptions.textColor} is used.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "leftPriceScale.entireTextOnly",
+      "interface": "PriceScaleOptions",
+      "property": "entireTextOnly",
+      "description": "Show top and bottom corner labels only if entire text is visible.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "leftPriceScale.visible",
+      "interface": "PriceScaleOptions",
+      "property": "visible",
+      "description": "Indicates if this price scale visible. Ignored by overlay price scales.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true` for the right price scale and `false` for the left.\nFor the yield curve chart, the default is for the left scale to be visible."
+    },
+    {
+      "path": "leftPriceScale.ticksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ticksVisible",
+      "description": "Draw small horizontal line on price axis labels.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "leftPriceScale.minimumWidth",
+      "interface": "PriceScaleOptions",
+      "property": "minimumWidth",
+      "description": "Define a minimum width for the price scale.\nNote: This value will be exceeded if the\nprice scale needs more space to display it's contents.\n\nSetting a minimum width could be useful for ensuring that\nmultiple charts positioned in a vertical stack each have\nan identical price scale width, or for plugins which\nrequire a bit more space within the price scale pane.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "0"
+    },
+    {
+      "path": "leftPriceScale.ensureEdgeTickMarksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ensureEdgeTickMarksVisible",
+      "description": "Ensures that tick marks are always visible at the very top and bottom of the price scale,\nregardless of the data range. When enabled, a tick mark will be drawn at both edges of the scale,\nproviding clear boundary indicators.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "leftPriceScale.tickMarkDensity",
+      "interface": "PriceScaleOptions",
+      "property": "tickMarkDensity",
+      "description": "Tick mark label density on the price scale.\nA higher value results in more spacing between tick marks, and thus fewer tick marks.\nA lower value results in less spacing and more tick marks.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`2.5`"
+    },
+    {
+      "path": "rightPriceScale.autoScale",
+      "interface": "PriceScaleOptions",
+      "property": "autoScale",
+      "description": "Autoscaling is a feature that automatically adjusts a price scale to fit the visible range of data.\nNote that overlay price scales are always auto-scaled.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "rightPriceScale.mode",
+      "interface": "PriceScaleOptions",
+      "property": "mode",
+      "description": "Price scale mode.",
+      "type": {
+        "kind": "enum",
+        "name": "PriceScaleMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link PriceScaleMode.Normal}"
+    },
+    {
+      "path": "rightPriceScale.invertScale",
+      "interface": "PriceScaleOptions",
+      "property": "invertScale",
+      "description": "Invert the price scale, so that a upwards trend is shown as a downwards trend and vice versa.\nAffects both the price scale and the data on the chart.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "rightPriceScale.alignLabels",
+      "interface": "PriceScaleOptions",
+      "property": "alignLabels",
+      "description": "Align price scale labels to prevent them from overlapping.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "rightPriceScale.scaleMargins.top",
+      "interface": "PriceScaleMargins",
+      "property": "top",
+      "description": "Top margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "rightPriceScale.scaleMargins.bottom",
+      "interface": "PriceScaleMargins",
+      "property": "bottom",
+      "description": "Bottom margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "rightPriceScale.borderVisible",
+      "interface": "PriceScaleOptions",
+      "property": "borderVisible",
+      "description": "Set true to draw a border between the price scale and the chart area.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "rightPriceScale.borderColor",
+      "interface": "PriceScaleOptions",
+      "property": "borderColor",
+      "description": "Price scale border color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#2B2B43'`"
+    },
+    {
+      "path": "rightPriceScale.textColor",
+      "interface": "PriceScaleOptions",
+      "property": "textColor",
+      "description": "Price scale text color.\nIf not provided {@link LayoutOptions.textColor} is used.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "rightPriceScale.entireTextOnly",
+      "interface": "PriceScaleOptions",
+      "property": "entireTextOnly",
+      "description": "Show top and bottom corner labels only if entire text is visible.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "rightPriceScale.visible",
+      "interface": "PriceScaleOptions",
+      "property": "visible",
+      "description": "Indicates if this price scale visible. Ignored by overlay price scales.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true` for the right price scale and `false` for the left.\nFor the yield curve chart, the default is for the left scale to be visible."
+    },
+    {
+      "path": "rightPriceScale.ticksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ticksVisible",
+      "description": "Draw small horizontal line on price axis labels.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "rightPriceScale.minimumWidth",
+      "interface": "PriceScaleOptions",
+      "property": "minimumWidth",
+      "description": "Define a minimum width for the price scale.\nNote: This value will be exceeded if the\nprice scale needs more space to display it's contents.\n\nSetting a minimum width could be useful for ensuring that\nmultiple charts positioned in a vertical stack each have\nan identical price scale width, or for plugins which\nrequire a bit more space within the price scale pane.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "0"
+    },
+    {
+      "path": "rightPriceScale.ensureEdgeTickMarksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ensureEdgeTickMarksVisible",
+      "description": "Ensures that tick marks are always visible at the very top and bottom of the price scale,\nregardless of the data range. When enabled, a tick mark will be drawn at both edges of the scale,\nproviding clear boundary indicators.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "rightPriceScale.tickMarkDensity",
+      "interface": "PriceScaleOptions",
+      "property": "tickMarkDensity",
+      "description": "Tick mark label density on the price scale.\nA higher value results in more spacing between tick marks, and thus fewer tick marks.\nA lower value results in less spacing and more tick marks.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`2.5`"
+    },
+    {
+      "path": "defaultVisiblePriceScaleId",
+      "interface": "ChartOptionsBase",
+      "property": "defaultVisiblePriceScaleId",
+      "description": "The price scale to prefer when the chart needs a default side and both left and right price scales\nshare the same visibility state (both visible or both hidden).\nThis affects behaviors that depend on the pane's default side, such as:\n- horizontal grid lines\n- overlay series label placement\n- the price scale used when adding a series without an explicit `priceScaleId`\n- crosshair price coordinate conversion and magnet snapping",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "left",
+          "right"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`'right'`"
+    },
+    {
+      "path": "overlayPriceScales.mode",
+      "interface": "PriceScaleOptions",
+      "property": "mode",
+      "description": "Price scale mode.",
+      "type": {
+        "kind": "enum",
+        "name": "PriceScaleMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link PriceScaleMode.Normal}"
+    },
+    {
+      "path": "overlayPriceScales.invertScale",
+      "interface": "PriceScaleOptions",
+      "property": "invertScale",
+      "description": "Invert the price scale, so that a upwards trend is shown as a downwards trend and vice versa.\nAffects both the price scale and the data on the chart.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "overlayPriceScales.alignLabels",
+      "interface": "PriceScaleOptions",
+      "property": "alignLabels",
+      "description": "Align price scale labels to prevent them from overlapping.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "overlayPriceScales.scaleMargins.top",
+      "interface": "PriceScaleMargins",
+      "property": "top",
+      "description": "Top margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "overlayPriceScales.scaleMargins.bottom",
+      "interface": "PriceScaleMargins",
+      "property": "bottom",
+      "description": "Bottom margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "overlayPriceScales.borderVisible",
+      "interface": "PriceScaleOptions",
+      "property": "borderVisible",
+      "description": "Set true to draw a border between the price scale and the chart area.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "overlayPriceScales.borderColor",
+      "interface": "PriceScaleOptions",
+      "property": "borderColor",
+      "description": "Price scale border color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#2B2B43'`"
+    },
+    {
+      "path": "overlayPriceScales.textColor",
+      "interface": "PriceScaleOptions",
+      "property": "textColor",
+      "description": "Price scale text color.\nIf not provided {@link LayoutOptions.textColor} is used.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "overlayPriceScales.entireTextOnly",
+      "interface": "PriceScaleOptions",
+      "property": "entireTextOnly",
+      "description": "Show top and bottom corner labels only if entire text is visible.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "overlayPriceScales.ticksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ticksVisible",
+      "description": "Draw small horizontal line on price axis labels.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "overlayPriceScales.minimumWidth",
+      "interface": "PriceScaleOptions",
+      "property": "minimumWidth",
+      "description": "Define a minimum width for the price scale.\nNote: This value will be exceeded if the\nprice scale needs more space to display it's contents.\n\nSetting a minimum width could be useful for ensuring that\nmultiple charts positioned in a vertical stack each have\nan identical price scale width, or for plugins which\nrequire a bit more space within the price scale pane.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "0"
+    },
+    {
+      "path": "overlayPriceScales.ensureEdgeTickMarksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ensureEdgeTickMarksVisible",
+      "description": "Ensures that tick marks are always visible at the very top and bottom of the price scale,\nregardless of the data range. When enabled, a tick mark will be drawn at both edges of the scale,\nproviding clear boundary indicators.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "overlayPriceScales.tickMarkDensity",
+      "interface": "PriceScaleOptions",
+      "property": "tickMarkDensity",
+      "description": "Tick mark label density on the price scale.\nA higher value results in more spacing between tick marks, and thus fewer tick marks.\nA lower value results in less spacing and more tick marks.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`2.5`"
+    },
+    {
+      "path": "crosshair.mode",
+      "interface": "CrosshairOptions",
+      "property": "mode",
+      "description": "Crosshair mode",
+      "type": {
+        "kind": "enum",
+        "name": "CrosshairMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link CrosshairMode.Magnet}"
+    },
+    {
+      "path": "crosshair.vertLine.color",
+      "interface": "CrosshairLineOptions",
+      "property": "color",
+      "description": "Crosshair line color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#758696'`"
+    },
+    {
+      "path": "crosshair.vertLine.width",
+      "interface": "CrosshairLineOptions",
+      "property": "width",
+      "description": "Crosshair line width.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`1`"
+    },
+    {
+      "path": "crosshair.vertLine.style",
+      "interface": "CrosshairLineOptions",
+      "property": "style",
+      "description": "Crosshair line style.",
+      "type": {
+        "kind": "enum",
+        "name": "LineStyle"
+      },
+      "optional": false,
+      "defaultValue": "{@link LineStyle.LargeDashed}"
+    },
+    {
+      "path": "crosshair.vertLine.visible",
+      "interface": "CrosshairLineOptions",
+      "property": "visible",
+      "description": "Display the crosshair line.\n\nNote that disabling crosshair lines does not disable crosshair marker on Line and Area series.\nIt can be disabled by using `crosshairMarkerVisible` option of a relevant series.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "crosshair.vertLine.labelVisible",
+      "interface": "CrosshairLineOptions",
+      "property": "labelVisible",
+      "description": "Display the crosshair label on the relevant scale.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "crosshair.vertLine.labelBackgroundColor",
+      "interface": "CrosshairLineOptions",
+      "property": "labelBackgroundColor",
+      "description": "Crosshair label background color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#4c525e'`"
+    },
+    {
+      "path": "crosshair.horzLine.color",
+      "interface": "CrosshairLineOptions",
+      "property": "color",
+      "description": "Crosshair line color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#758696'`"
+    },
+    {
+      "path": "crosshair.horzLine.width",
+      "interface": "CrosshairLineOptions",
+      "property": "width",
+      "description": "Crosshair line width.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`1`"
+    },
+    {
+      "path": "crosshair.horzLine.style",
+      "interface": "CrosshairLineOptions",
+      "property": "style",
+      "description": "Crosshair line style.",
+      "type": {
+        "kind": "enum",
+        "name": "LineStyle"
+      },
+      "optional": false,
+      "defaultValue": "{@link LineStyle.LargeDashed}"
+    },
+    {
+      "path": "crosshair.horzLine.visible",
+      "interface": "CrosshairLineOptions",
+      "property": "visible",
+      "description": "Display the crosshair line.\n\nNote that disabling crosshair lines does not disable crosshair marker on Line and Area series.\nIt can be disabled by using `crosshairMarkerVisible` option of a relevant series.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "crosshair.horzLine.labelVisible",
+      "interface": "CrosshairLineOptions",
+      "property": "labelVisible",
+      "description": "Display the crosshair label on the relevant scale.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "crosshair.horzLine.labelBackgroundColor",
+      "interface": "CrosshairLineOptions",
+      "property": "labelBackgroundColor",
+      "description": "Crosshair label background color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#4c525e'`"
+    },
+    {
+      "path": "crosshair.doNotSnapToHiddenSeriesIndices",
+      "interface": "CrosshairOptions",
+      "property": "doNotSnapToHiddenSeriesIndices",
+      "description": "If set to `true`, the crosshair will not snap to the data points of hidden series.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "grid.vertLines.color",
+      "interface": "GridLineOptions",
+      "property": "color",
+      "description": "Line color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#D6DCDE'`"
+    },
+    {
+      "path": "grid.vertLines.style",
+      "interface": "GridLineOptions",
+      "property": "style",
+      "description": "Line style.",
+      "type": {
+        "kind": "enum",
+        "name": "LineStyle"
+      },
+      "optional": false,
+      "defaultValue": "{@link LineStyle.Solid}"
+    },
+    {
+      "path": "grid.vertLines.visible",
+      "interface": "GridLineOptions",
+      "property": "visible",
+      "description": "Display the lines.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "grid.horzLines.color",
+      "interface": "GridLineOptions",
+      "property": "color",
+      "description": "Line color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#D6DCDE'`"
+    },
+    {
+      "path": "grid.horzLines.style",
+      "interface": "GridLineOptions",
+      "property": "style",
+      "description": "Line style.",
+      "type": {
+        "kind": "enum",
+        "name": "LineStyle"
+      },
+      "optional": false,
+      "defaultValue": "{@link LineStyle.Solid}"
+    },
+    {
+      "path": "grid.horzLines.visible",
+      "interface": "GridLineOptions",
+      "property": "visible",
+      "description": "Display the lines.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScroll.mouseWheel",
+      "interface": "HandleScrollOptions",
+      "property": "mouseWheel",
+      "description": "Enable scrolling with the mouse wheel.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScroll.pressedMouseMove",
+      "interface": "HandleScrollOptions",
+      "property": "pressedMouseMove",
+      "description": "Enable scrolling by holding down the left mouse button and moving the mouse.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScroll.horzTouchDrag",
+      "interface": "HandleScrollOptions",
+      "property": "horzTouchDrag",
+      "description": "Enable horizontal touch scrolling.\n\nWhen enabled the chart handles touch gestures that would normally scroll the webpage horizontally.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScroll.vertTouchDrag",
+      "interface": "HandleScrollOptions",
+      "property": "vertTouchDrag",
+      "description": "Enable vertical touch scrolling.\n\nWhen enabled the chart handles touch gestures that would normally scroll the webpage vertically.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.mouseWheel",
+      "interface": "HandleScaleOptions",
+      "property": "mouseWheel",
+      "description": "Enable scaling with the mouse wheel.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.pinch",
+      "interface": "HandleScaleOptions",
+      "property": "pinch",
+      "description": "Enable scaling with pinch/zoom gestures.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.axisPressedMouseMove.time",
+      "interface": "AxisPressedMouseMoveOptions",
+      "property": "time",
+      "description": "Enable scaling the time axis by holding down the left mouse button and moving the mouse.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.axisPressedMouseMove.price",
+      "interface": "AxisPressedMouseMoveOptions",
+      "property": "price",
+      "description": "Enable scaling the price axis by holding down the left mouse button and moving the mouse.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.axisDoubleClickReset.time",
+      "interface": "AxisDoubleClickOptions",
+      "property": "time",
+      "description": "Enable resetting scaling the time axis by double-clicking the left mouse button.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "handleScale.axisDoubleClickReset.price",
+      "interface": "AxisDoubleClickOptions",
+      "property": "price",
+      "description": "Enable reseting scaling the price axis by by double-clicking the left mouse button.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "kineticScroll.touch",
+      "interface": "KineticScrollOptions",
+      "property": "touch",
+      "description": "Enable kinetic scroll with touch gestures.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "kineticScroll.mouse",
+      "interface": "KineticScrollOptions",
+      "property": "mouse",
+      "description": "Enable kinetic scroll with the mouse.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "trackingMode.exitMode",
+      "interface": "TrackingModeOptions",
+      "property": "exitMode",
+      "description": "TrackingModeExitMode",
+      "type": {
+        "kind": "enum",
+        "name": "TrackingModeExitMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link TrackingModeExitMode.OnNextTap}"
+    },
+    {
+      "path": "addDefaultPane",
+      "interface": "ChartOptionsBase",
+      "property": "addDefaultPane",
+      "description": "Whether to add a default pane to the chart\nDisable this option when you want to create a chart with no panes and add them manually",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "hoveredSeriesOnTop",
+      "interface": "ChartOptionsBase",
+      "property": "hoveredSeriesOnTop",
+      "description": "Whether to draw the currently hovered series above the other series in the same pane.\n\nThis only affects drawing and hit-testing order while the series is hovered; it doesn't\nchange the stored series order.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    }
+  ],
+  "series": {
+    "Candlestick": [
+      {
+        "path": "upColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "upColor",
+        "description": "Color of rising candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#26a69a'`"
+      },
+      {
+        "path": "downColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "downColor",
+        "description": "Color of falling candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#ef5350'`"
+      },
+      {
+        "path": "wickVisible",
+        "interface": "CandlestickStyleOptions",
+        "property": "wickVisible",
+        "description": "Enable high and low prices candle wicks.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "borderVisible",
+        "interface": "CandlestickStyleOptions",
+        "property": "borderVisible",
+        "description": "Enable candle borders.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "borderColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "borderColor",
+        "description": "Border color.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#378658'`"
+      },
+      {
+        "path": "borderUpColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "borderUpColor",
+        "description": "Border color of rising candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#26a69a'`"
+      },
+      {
+        "path": "borderDownColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "borderDownColor",
+        "description": "Border color of falling candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#ef5350'`"
+      },
+      {
+        "path": "wickColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "wickColor",
+        "description": "Wick color.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#737375'`"
+      },
+      {
+        "path": "wickUpColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "wickUpColor",
+        "description": "Wick color of rising candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#26a69a'`"
+      },
+      {
+        "path": "wickDownColor",
+        "interface": "CandlestickStyleOptions",
+        "property": "wickDownColor",
+        "description": "Wick color of falling candles.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#ef5350'`"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ],
+    "Bar": [
+      {
+        "path": "upColor",
+        "interface": "BarStyleOptions",
+        "property": "upColor",
+        "description": "Color of rising bars.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#26a69a'`"
+      },
+      {
+        "path": "downColor",
+        "interface": "BarStyleOptions",
+        "property": "downColor",
+        "description": "Color of falling bars.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#ef5350'`"
+      },
+      {
+        "path": "openVisible",
+        "interface": "BarStyleOptions",
+        "property": "openVisible",
+        "description": "Show open lines on bars.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "thinBars",
+        "interface": "BarStyleOptions",
+        "property": "thinBars",
+        "description": "Show bars as sticks.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ],
+    "Line": [
+      {
+        "path": "color",
+        "interface": "LineStyleOptions",
+        "property": "color",
+        "description": "Line color.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#2196f3'`"
+      },
+      {
+        "path": "lineStyle",
+        "interface": "LineStyleOptions",
+        "property": "lineStyle",
+        "description": "Line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "lineWidth",
+        "interface": "LineStyleOptions",
+        "property": "lineWidth",
+        "description": "Line width in pixels.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "lineType",
+        "interface": "LineStyleOptions",
+        "property": "lineType",
+        "description": "Line type.",
+        "type": {
+          "kind": "enum",
+          "name": "LineType"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineType.Simple}"
+      },
+      {
+        "path": "lineVisible",
+        "interface": "LineStyleOptions",
+        "property": "lineVisible",
+        "description": "Show series line.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "pointMarkersVisible",
+        "interface": "LineStyleOptions",
+        "property": "pointMarkersVisible",
+        "description": "Show circle markers on each point.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "pointMarkersRadius",
+        "interface": "LineStyleOptions",
+        "property": "pointMarkersRadius",
+        "description": "Circle markers radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "crosshairMarkerVisible",
+        "interface": "LineStyleOptions",
+        "property": "crosshairMarkerVisible",
+        "description": "Show the crosshair marker.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "crosshairMarkerRadius",
+        "interface": "LineStyleOptions",
+        "property": "crosshairMarkerRadius",
+        "description": "Crosshair marker radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`4`"
+      },
+      {
+        "path": "crosshairMarkerBorderColor",
+        "interface": "LineStyleOptions",
+        "property": "crosshairMarkerBorderColor",
+        "description": "Crosshair marker border color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBackgroundColor",
+        "interface": "LineStyleOptions",
+        "property": "crosshairMarkerBackgroundColor",
+        "description": "The crosshair marker background color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBorderWidth",
+        "interface": "LineStyleOptions",
+        "property": "crosshairMarkerBorderWidth",
+        "description": "Crosshair marker border width in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`2`"
+      },
+      {
+        "path": "lastPriceAnimation",
+        "interface": "LineStyleOptions",
+        "property": "lastPriceAnimation",
+        "description": "Last price animation mode.",
+        "type": {
+          "kind": "enum",
+          "name": "LastPriceAnimationMode"
+        },
+        "optional": false,
+        "defaultValue": "{@link LastPriceAnimationMode.Disabled}"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ],
+    "Area": [
+      {
+        "path": "topColor",
+        "interface": "AreaStyleOptions",
+        "property": "topColor",
+        "description": "Color of the top part of the area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba( 46, 220, 135, 0.4)'`"
+      },
+      {
+        "path": "bottomColor",
+        "interface": "AreaStyleOptions",
+        "property": "bottomColor",
+        "description": "Color of the bottom part of the area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba( 40, 221, 100, 0)'`"
+      },
+      {
+        "path": "relativeGradient",
+        "interface": "AreaStyleOptions",
+        "property": "relativeGradient",
+        "description": "Gradient is relative to the base value and the currently visible range.\nIf it is false, the gradient is relative to the top and bottom of the chart.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "invertFilledArea",
+        "interface": "AreaStyleOptions",
+        "property": "invertFilledArea",
+        "description": "Invert the filled area. Fills the area above the line if set to true.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "lineColor",
+        "interface": "AreaStyleOptions",
+        "property": "lineColor",
+        "description": "Line color.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#33D778'`"
+      },
+      {
+        "path": "lineStyle",
+        "interface": "AreaStyleOptions",
+        "property": "lineStyle",
+        "description": "Line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "lineWidth",
+        "interface": "AreaStyleOptions",
+        "property": "lineWidth",
+        "description": "Line width in pixels.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "lineType",
+        "interface": "AreaStyleOptions",
+        "property": "lineType",
+        "description": "Line type.",
+        "type": {
+          "kind": "enum",
+          "name": "LineType"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineType.Simple}"
+      },
+      {
+        "path": "lineVisible",
+        "interface": "AreaStyleOptions",
+        "property": "lineVisible",
+        "description": "Show series line.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "pointMarkersVisible",
+        "interface": "AreaStyleOptions",
+        "property": "pointMarkersVisible",
+        "description": "Show circle markers on each point.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "pointMarkersRadius",
+        "interface": "AreaStyleOptions",
+        "property": "pointMarkersRadius",
+        "description": "Circle markers radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "crosshairMarkerVisible",
+        "interface": "AreaStyleOptions",
+        "property": "crosshairMarkerVisible",
+        "description": "Show the crosshair marker.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "crosshairMarkerRadius",
+        "interface": "AreaStyleOptions",
+        "property": "crosshairMarkerRadius",
+        "description": "Crosshair marker radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`4`"
+      },
+      {
+        "path": "crosshairMarkerBorderColor",
+        "interface": "AreaStyleOptions",
+        "property": "crosshairMarkerBorderColor",
+        "description": "Crosshair marker border color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBackgroundColor",
+        "interface": "AreaStyleOptions",
+        "property": "crosshairMarkerBackgroundColor",
+        "description": "The crosshair marker background color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBorderWidth",
+        "interface": "AreaStyleOptions",
+        "property": "crosshairMarkerBorderWidth",
+        "description": "Crosshair marker border width in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`2`"
+      },
+      {
+        "path": "lastPriceAnimation",
+        "interface": "AreaStyleOptions",
+        "property": "lastPriceAnimation",
+        "description": "Last price animation mode.",
+        "type": {
+          "kind": "enum",
+          "name": "LastPriceAnimationMode"
+        },
+        "optional": false,
+        "defaultValue": "{@link LastPriceAnimationMode.Disabled}"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ],
+    "Baseline": [
+      {
+        "path": "baseValue.type",
+        "interface": "BaseValuePrice",
+        "property": "type",
+        "description": "Distinguished type value.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            "price"
+          ]
+        },
+        "optional": false
+      },
+      {
+        "path": "baseValue.price",
+        "interface": "BaseValuePrice",
+        "property": "price",
+        "description": "Price value.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false
+      },
+      {
+        "path": "relativeGradient",
+        "interface": "BaselineStyleOptions",
+        "property": "relativeGradient",
+        "description": "Gradient is relative to the base value and the currently visible range.\nIf it is false, the gradient is relative to the top and bottom of the chart.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "topFillColor1",
+        "interface": "BaselineStyleOptions",
+        "property": "topFillColor1",
+        "description": "The first color of the top area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(38, 166, 154, 0.28)'`"
+      },
+      {
+        "path": "topFillColor2",
+        "interface": "BaselineStyleOptions",
+        "property": "topFillColor2",
+        "description": "The second color of the top area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(38, 166, 154, 0.05)'`"
+      },
+      {
+        "path": "topLineColor",
+        "interface": "BaselineStyleOptions",
+        "property": "topLineColor",
+        "description": "The line color of the top area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(38, 166, 154, 1)'`"
+      },
+      {
+        "path": "bottomFillColor1",
+        "interface": "BaselineStyleOptions",
+        "property": "bottomFillColor1",
+        "description": "The first color of the bottom area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(239, 83, 80, 0.05)'`"
+      },
+      {
+        "path": "bottomFillColor2",
+        "interface": "BaselineStyleOptions",
+        "property": "bottomFillColor2",
+        "description": "The second color of the bottom area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(239, 83, 80, 0.28)'`"
+      },
+      {
+        "path": "bottomLineColor",
+        "interface": "BaselineStyleOptions",
+        "property": "bottomLineColor",
+        "description": "The line color of the bottom area.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'rgba(239, 83, 80, 1)'`"
+      },
+      {
+        "path": "lineWidth",
+        "interface": "BaselineStyleOptions",
+        "property": "lineWidth",
+        "description": "Line width.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "lineStyle",
+        "interface": "BaselineStyleOptions",
+        "property": "lineStyle",
+        "description": "Line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "lineType",
+        "interface": "BaselineStyleOptions",
+        "property": "lineType",
+        "description": "Line type.",
+        "type": {
+          "kind": "enum",
+          "name": "LineType"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineType.Simple}"
+      },
+      {
+        "path": "lineVisible",
+        "interface": "BaselineStyleOptions",
+        "property": "lineVisible",
+        "description": "Show series line.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "pointMarkersVisible",
+        "interface": "BaselineStyleOptions",
+        "property": "pointMarkersVisible",
+        "description": "Show circle markers on each point.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`false`"
+      },
+      {
+        "path": "pointMarkersRadius",
+        "interface": "BaselineStyleOptions",
+        "property": "pointMarkersRadius",
+        "description": "Circle markers radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "crosshairMarkerVisible",
+        "interface": "BaselineStyleOptions",
+        "property": "crosshairMarkerVisible",
+        "description": "Show the crosshair marker.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "crosshairMarkerRadius",
+        "interface": "BaselineStyleOptions",
+        "property": "crosshairMarkerRadius",
+        "description": "Crosshair marker radius in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`4`"
+      },
+      {
+        "path": "crosshairMarkerBorderColor",
+        "interface": "BaselineStyleOptions",
+        "property": "crosshairMarkerBorderColor",
+        "description": "Crosshair marker border color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBackgroundColor",
+        "interface": "BaselineStyleOptions",
+        "property": "crosshairMarkerBackgroundColor",
+        "description": "The crosshair marker background color. An empty string falls back to the color of the series under the crosshair.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "crosshairMarkerBorderWidth",
+        "interface": "BaselineStyleOptions",
+        "property": "crosshairMarkerBorderWidth",
+        "description": "Crosshair marker border width in pixels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`2`"
+      },
+      {
+        "path": "lastPriceAnimation",
+        "interface": "BaselineStyleOptions",
+        "property": "lastPriceAnimation",
+        "description": "Last price animation mode.",
+        "type": {
+          "kind": "enum",
+          "name": "LastPriceAnimationMode"
+        },
+        "optional": false,
+        "defaultValue": "{@link LastPriceAnimationMode.Disabled}"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ],
+    "Histogram": [
+      {
+        "path": "color",
+        "interface": "HistogramStyleOptions",
+        "property": "color",
+        "description": "Column color.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#26a69a'`"
+      },
+      {
+        "path": "base",
+        "interface": "HistogramStyleOptions",
+        "property": "base",
+        "description": "Initial level of histogram columns.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`0`"
+      },
+      {
+        "path": "lastValueVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "lastValueVisible",
+        "description": "Visibility of the label with the latest visible price on the price scale.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "title",
+        "interface": "SeriesOptionsCommon",
+        "property": "title",
+        "description": "You can name series when adding it to a chart. This name will be displayed on the label next to the last value label.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceScaleId",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceScaleId",
+        "description": "Target price scale to bind new series to.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": true,
+        "defaultValue": "`'right'` if right scale is visible and `'left'` otherwise"
+      },
+      {
+        "path": "visible",
+        "interface": "SeriesOptionsCommon",
+        "property": "visible",
+        "description": "Visibility of the series.\nIf the series is hidden, everything including price lines, baseline, price labels and markers, will also be hidden.\nPlease note that hiding a series is not equivalent to deleting it, since hiding does not affect the timeline at all, unlike deleting where the timeline can be changed (some points can be deleted).",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "hitTestTolerance",
+        "interface": "SeriesOptionsCommon",
+        "property": "hitTestTolerance",
+        "description": "Additional tolerance in pixels used when hit testing the series.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": false,
+        "defaultValue": "`3`"
+      },
+      {
+        "path": "priceLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineVisible",
+        "description": "Show the price line. Price line is a horizontal line indicating the last price of the series.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`, `false` for yield curve charts"
+      },
+      {
+        "path": "priceLineSource",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineSource",
+        "description": "The source to use for the value of the price line.",
+        "type": {
+          "kind": "enum",
+          "name": "PriceLineSource"
+        },
+        "optional": false,
+        "defaultValue": "{@link PriceLineSource.LastBar}"
+      },
+      {
+        "path": "priceLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineWidth",
+        "description": "Width of the price line.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "priceLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineColor",
+        "description": "Color of the price line.\nBy default, its color is set by the last bar color (or by line color on Line and Area charts).",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`''`"
+      },
+      {
+        "path": "priceLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceLineStyle",
+        "description": "Price line style.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Dashed}"
+      },
+      {
+        "path": "priceFormat",
+        "interface": "SeriesOptionsCommon",
+        "property": "priceFormat",
+        "description": "Price format.",
+        "type": {
+          "kind": "union",
+          "text": "PriceFormat"
+        },
+        "optional": false,
+        "defaultValue": "`{ type: 'price', precision: 2, minMove: 0.01 }`"
+      },
+      {
+        "path": "baseLineVisible",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineVisible",
+        "description": "Visibility of base line. Suitable for percentage and `IndexedTo100` scales.",
+        "type": {
+          "kind": "boolean"
+        },
+        "optional": false,
+        "defaultValue": "`true`"
+      },
+      {
+        "path": "baseLineColor",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineColor",
+        "description": "Color of the base line in `IndexedTo100` mode.",
+        "type": {
+          "kind": "string"
+        },
+        "optional": false,
+        "defaultValue": "`'#B2B5BE'`"
+      },
+      {
+        "path": "baseLineWidth",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineWidth",
+        "description": "Base line width. Suitable for percentage and `IndexedTo10` scales.",
+        "type": {
+          "kind": "literal",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "optional": false,
+        "defaultValue": "`1`"
+      },
+      {
+        "path": "baseLineStyle",
+        "interface": "SeriesOptionsCommon",
+        "property": "baseLineStyle",
+        "description": "Base line style. Suitable for percentage and indexedTo100 scales.",
+        "type": {
+          "kind": "enum",
+          "name": "LineStyle"
+        },
+        "optional": false,
+        "defaultValue": "{@link LineStyle.Solid}"
+      },
+      {
+        "path": "autoscaleInfoProvider",
+        "interface": "SeriesOptionsCommon",
+        "property": "autoscaleInfoProvider",
+        "description": "Override the default {@link AutoscaleInfo} provider.\nBy default, the chart scales data automatically based on visible data range.\nHowever, for some reasons one could require overriding this behavior.",
+        "type": {
+          "kind": "function",
+          "text": "AutoscaleInfoProvider"
+        },
+        "optional": true,
+        "defaultValue": "`undefined`"
+      },
+      {
+        "path": "conflationThresholdFactor",
+        "interface": "SeriesOptionsCommon",
+        "property": "conflationThresholdFactor",
+        "description": "Conflation smoothing factor for this series. Overrides the global time scale option.\nControls how aggressively conflation is applied specifically to this series.\n\n- 1.0 = conflate only when display can't show detail (default, performance-focused)\n- 2.0 = conflate at 2x the display threshold (moderate smoothing)\n- 4.0 = conflate at 4x the display threshold (strong smoothing)\n- 8.0+ = very aggressive smoothing for very small charts\n\nHigher values result in fewer data points being displayed for this series, creating smoother but less detailed charts.\nThis allows different series on the same chart to have different conflation levels.",
+        "type": {
+          "kind": "number"
+        },
+        "optional": true,
+        "defaultValue": "`undefined` (uses global time scale option)"
+      }
+    ]
+  },
+  "priceScale": [
+    {
+      "path": "autoScale",
+      "interface": "PriceScaleOptions",
+      "property": "autoScale",
+      "description": "Autoscaling is a feature that automatically adjusts a price scale to fit the visible range of data.\nNote that overlay price scales are always auto-scaled.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "mode",
+      "interface": "PriceScaleOptions",
+      "property": "mode",
+      "description": "Price scale mode.",
+      "type": {
+        "kind": "enum",
+        "name": "PriceScaleMode"
+      },
+      "optional": false,
+      "defaultValue": "{@link PriceScaleMode.Normal}"
+    },
+    {
+      "path": "invertScale",
+      "interface": "PriceScaleOptions",
+      "property": "invertScale",
+      "description": "Invert the price scale, so that a upwards trend is shown as a downwards trend and vice versa.\nAffects both the price scale and the data on the chart.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "alignLabels",
+      "interface": "PriceScaleOptions",
+      "property": "alignLabels",
+      "description": "Align price scale labels to prevent them from overlapping.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "scaleMargins.top",
+      "interface": "PriceScaleMargins",
+      "property": "top",
+      "description": "Top margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "scaleMargins.bottom",
+      "interface": "PriceScaleMargins",
+      "property": "bottom",
+      "description": "Bottom margin in percentages. Must be greater or equal to 0 and less than 1.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false
+    },
+    {
+      "path": "borderVisible",
+      "interface": "PriceScaleOptions",
+      "property": "borderVisible",
+      "description": "Set true to draw a border between the price scale and the chart area.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "borderColor",
+      "interface": "PriceScaleOptions",
+      "property": "borderColor",
+      "description": "Price scale border color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'#2B2B43'`"
+    },
+    {
+      "path": "textColor",
+      "interface": "PriceScaleOptions",
+      "property": "textColor",
+      "description": "Price scale text color.\nIf not provided {@link LayoutOptions.textColor} is used.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true,
+      "defaultValue": "`undefined`"
+    },
+    {
+      "path": "entireTextOnly",
+      "interface": "PriceScaleOptions",
+      "property": "entireTextOnly",
+      "description": "Show top and bottom corner labels only if entire text is visible.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "visible",
+      "interface": "PriceScaleOptions",
+      "property": "visible",
+      "description": "Indicates if this price scale visible. Ignored by overlay price scales.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true` for the right price scale and `false` for the left.\nFor the yield curve chart, the default is for the left scale to be visible."
+    },
+    {
+      "path": "ticksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ticksVisible",
+      "description": "Draw small horizontal line on price axis labels.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`false`"
+    },
+    {
+      "path": "minimumWidth",
+      "interface": "PriceScaleOptions",
+      "property": "minimumWidth",
+      "description": "Define a minimum width for the price scale.\nNote: This value will be exceeded if the\nprice scale needs more space to display it's contents.\n\nSetting a minimum width could be useful for ensuring that\nmultiple charts positioned in a vertical stack each have\nan identical price scale width, or for plugins which\nrequire a bit more space within the price scale pane.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "0"
+    },
+    {
+      "path": "ensureEdgeTickMarksVisible",
+      "interface": "PriceScaleOptions",
+      "property": "ensureEdgeTickMarksVisible",
+      "description": "Ensures that tick marks are always visible at the very top and bottom of the price scale,\nregardless of the data range. When enabled, a tick mark will be drawn at both edges of the scale,\nproviding clear boundary indicators.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "false"
+    },
+    {
+      "path": "tickMarkDensity",
+      "interface": "PriceScaleOptions",
+      "property": "tickMarkDensity",
+      "description": "Tick mark label density on the price scale.\nA higher value results in more spacing between tick marks, and thus fewer tick marks.\nA lower value results in less spacing and more tick marks.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`2.5`"
+    }
+  ],
+  "priceLine": [
+    {
+      "path": "id",
+      "interface": "PriceLineOptions",
+      "property": "id",
+      "description": "The optional ID of this price line.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true
+    },
+    {
+      "path": "price",
+      "interface": "PriceLineOptions",
+      "property": "price",
+      "description": "Price line's value.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`0`"
+    },
+    {
+      "path": "color",
+      "interface": "PriceLineOptions",
+      "property": "color",
+      "description": "Price line's color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    },
+    {
+      "path": "lineWidth",
+      "interface": "PriceLineOptions",
+      "property": "lineWidth",
+      "description": "Price line's width in pixels.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`1`"
+    },
+    {
+      "path": "lineStyle",
+      "interface": "PriceLineOptions",
+      "property": "lineStyle",
+      "description": "Price line's style.",
+      "type": {
+        "kind": "enum",
+        "name": "LineStyle"
+      },
+      "optional": false,
+      "defaultValue": "{@link LineStyle.Solid}"
+    },
+    {
+      "path": "lineVisible",
+      "interface": "PriceLineOptions",
+      "property": "lineVisible",
+      "description": "Display line.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "axisLabelVisible",
+      "interface": "PriceLineOptions",
+      "property": "axisLabelVisible",
+      "description": "Display the current price value in on the price scale.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "title",
+      "interface": "PriceLineOptions",
+      "property": "title",
+      "description": "Price line's on the chart pane.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    },
+    {
+      "path": "axisLabelColor",
+      "interface": "PriceLineOptions",
+      "property": "axisLabelColor",
+      "description": "Background color for the axis label.\nWill default to the price line color if unspecified.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    },
+    {
+      "path": "axisLabelTextColor",
+      "interface": "PriceLineOptions",
+      "property": "axisLabelTextColor",
+      "description": "Text color for the axis label.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    },
+    {
+      "path": "hitTestTolerance",
+      "interface": "PriceLineOptions",
+      "property": "hitTestTolerance",
+      "description": "Hit-test tolerance in pixels, added on each side of the line (in addition to its\n{@link lineWidth}) when determining whether a pointer event hits this price line.\nLower values require more precise pointing; `0` limits hits to the line itself.\nUseful on desktop where the default tolerance can cause nearby price lines to\nregister as the same hit.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`7`"
+    }
+  ],
+  "textWatermark": [
+    {
+      "path": "visible",
+      "interface": "TextWatermarkOptions",
+      "property": "visible",
+      "description": "Display the watermark.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "horzAlign",
+      "interface": "TextWatermarkOptions",
+      "property": "horzAlign",
+      "description": "Horizontal alignment inside the chart area.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "left",
+          "right",
+          "center"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`'center'`"
+    },
+    {
+      "path": "vertAlign",
+      "interface": "TextWatermarkOptions",
+      "property": "vertAlign",
+      "description": "Vertical alignment inside the chart area.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "center",
+          "top",
+          "bottom"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`'center'`"
+    },
+    {
+      "path": "lines",
+      "interface": "TextWatermarkOptions",
+      "property": "lines",
+      "description": "Text to be displayed within the watermark. Each item\nin the array is treated as new line.",
+      "type": {
+        "kind": "array",
+        "text": "TextWatermarkLineOptions[]"
+      },
+      "optional": false,
+      "defaultValue": "`[]`"
+    }
+  ],
+  "seriesMarkers": [
+    {
+      "path": "autoScale",
+      "interface": "SeriesMarkersOptions",
+      "property": "autoScale",
+      "description": "Specifies whether the auto-scaling calculation should expand to include the size of markers.\n\nWhen `true`, the auto-scale feature will adjust the price scale's range to ensure\nseries markers are fully visible and not cropped by the chart's edges.\n\nWhen `false`, the scale will only fit the series data points, which may cause\nmarkers to be partially hidden.\n\nNote: This option only has an effect when auto-scaling is enabled for the price scale.",
+      "type": {
+        "kind": "boolean"
+      },
+      "optional": false,
+      "defaultValue": "`true`"
+    },
+    {
+      "path": "zOrder",
+      "interface": "SeriesMarkersOptions",
+      "property": "zOrder",
+      "description": "Defines the stacking order of the markers relative to the series and other primitives.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "top",
+          "aboveSeries",
+          "normal"
+        ]
+      },
+      "optional": false,
+      "defaultValue": "`normal`"
+    }
+  ]
+}

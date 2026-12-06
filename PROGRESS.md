@@ -6,8 +6,8 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 | ------------------------------------ | ----------- |
 | M0: Setup                            | Done        |
 | M1: Vertical slice + round-trip test | Done        |
-| M2: Registry, controls, undo/redo    | Next        |
-| M3: Series & panes                   | Not started |
+| M2: Registry, controls, undo/redo    | Done        |
+| M3: Series & panes                   | Next        |
 | M4: Codegen targets, highlighting    | Not started |
 | M5: Data controls & annotations      | Not started |
 | M6: Persistence & sharing            | Not started |
@@ -52,16 +52,37 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
   options, price scales, series options and data. It already caught one real bug (main pane
   stretch factor).
 
-## Next: M2
+## M2: Registry, controls, undo/redo (done)
 
-Generated option registry (`scripts/extract-options.ts`), every chart option with the right
-control, search, "modified only", section and global resets, zundo undo/redo, and the
-"incremental edits ≡ fresh mount" property test.
+- **Generated registry:** `scripts/extract-options.ts` walks the typings with the TS 6 compiler
+  API: 295 chart and series options with declaring interface, JSDoc, `@defaultValue` and type.
+- **Curated registry:** 106 chart options in eight sections (Layout, Grid, Crosshair, Price
+  scales, Time scale, Interaction, Localization, Advanced), each with a fitting control. The rest
+  are excluded with a reason (sizing is an export setting; formatters come in M5). The registry
+  test fails on any uncovered or unknown path.
+- **Controls:** color (picker with alpha, swatches from the chart, eyedropper, keeps the typed
+  format), number with optional slider, toggle, enum and literal selects, text with suggestions
+  (locales are validated), solid/gradient background. Each row has the modified dot, a tooltip
+  with description, default and path, the docs link, and a reset.
+- **Panel:** search over label, group, section, path and description; "modified only"; section
+  and global resets; Radix accordion.
+- **Undo/redo:** zundo on the config, Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z (text fields keep native
+  undo), toolbar buttons. Edits within 400 ms (a drag, typing) are one step.
+- **Property test:** random edit sequences from the registry, checked against a fresh mount.
+  It found four library quirks (see `docs/DECISIONS.md`), now handled with rebuild rules, whole
+  groups and a store constraint.
+- **Preview:** keeps zoom and scroll across edits, but opens on the latest bars when the data
+  changes, as the exported page does.
+- **Tests:** 56 unit, 24 browser, 16 e2e. A fourth round-trip fixture (`kitchen-sink`) sets
+  options from every section.
+
+## Next: M3
+
+Series & panes: add, remove and reorder series of every type, panes with stretch factors,
+per-pane price scales and overlay scales, the volume helper, and series options in the registry.
 
 ## Known issues
 
-- The native color input can't show or pick alpha; a typed `rgba()` keeps its alpha, but using the
-  swatch replaces it. M2 brings the real color picker.
 - At 1440 px the code panel shows about 68 columns of the 80-column output; it scrolls
   sideways. Resizable panels come in M7.
 - No mobile layout yet (M7).
