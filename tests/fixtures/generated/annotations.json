@@ -1,0 +1,123 @@
+{
+  "chart": {
+    "localization": {
+      "locale": "en-US"
+    },
+    "timeScale": {
+      "timeVisible": true
+    }
+  },
+  "series": [
+    {
+      "type": "Candlestick",
+      "options": {},
+      "priceLines": [
+        {
+          "price": 60000,
+          "color": "#2962FF",
+          "lineStyle": 1,
+          "title": "Target"
+        },
+        {
+          "price": 45000,
+          "lineWidth": 2,
+          "axisLabelVisible": false
+        }
+      ],
+      "markers": [
+        {
+          "time": 1796130000,
+          "position": "aboveBar",
+          "shape": "arrowDown",
+          "color": "#ef5350",
+          "text": "Sell"
+        },
+        {
+          "time": 1796202000,
+          "position": "belowBar",
+          "shape": "arrowUp",
+          "color": "#26a69a",
+          "text": "Buy",
+          "size": 2
+        },
+        {
+          "time": 1796346000,
+          "position": "atPriceTop",
+          "shape": "circle",
+          "color": "#2962FF",
+          "price": 53637.54
+        },
+        {
+          "time": 1796418000,
+          "position": "inBar",
+          "shape": "square",
+          "color": "#f7a600"
+        }
+      ],
+      "markersOptions": {
+        "zOrder": "top"
+      }
+    },
+    {
+      "type": "Line",
+      "pane": 1,
+      "options": {},
+      "markers": [
+        {
+          "time": 1796346000,
+          "position": "aboveBar",
+          "shape": "circle",
+          "color": "#2962FF",
+          "text": "Low"
+        }
+      ],
+      "markersOptions": {
+        "autoScale": false
+      }
+    }
+  ],
+  "panes": [
+    {
+      "watermark": {
+        "lines": [
+          {
+            "text": "BTCUSDT",
+            "color": "rgba(120, 123, 134, 0.25)",
+            "fontSize": 64,
+            "fontStyle": "bold"
+          },
+          {
+            "text": "1H",
+            "fontSize": 24
+          }
+        ]
+      }
+    },
+    {
+      "watermark": {
+        "horzAlign": "left",
+        "vertAlign": "top",
+        "lines": [
+          {
+            "text": "Close",
+            "color": "rgba(41, 98, 255, 0.3)",
+            "fontSize": 24
+          }
+        ]
+      }
+    }
+  ],
+  "formatters": {
+    "price": {
+      "preset": "currency",
+      "currency": "USD",
+      "decimals": 0
+    },
+    "time": {
+      "timeZone": "America/New_York",
+      "dateStyle": "medium",
+      "timeStyle": "short",
+      "hour12": true
+    }
+  }
+}

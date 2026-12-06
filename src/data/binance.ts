@@ -1,4 +1,4 @@
-import type { BinanceSourceConfig } from '../config/types.ts';
+import type { BinanceInterval, BinanceSourceConfig } from '../config/types.ts';
 import { mapKlines } from './mapKlines.ts';
 import { loadBundledSnapshot } from './snapshot.ts';
 import type { Candle, LoadedCandles } from './types.ts';
@@ -10,6 +10,26 @@ export const BINANCE_HOSTS = [
 ] as const;
 
 const DEFAULT_TIMEOUT_MS = 4000;
+
+/** How long one candle of each interval lasts, in milliseconds. */
+export const INTERVAL_MS: Readonly<Record<BinanceInterval, number>> = {
+  '1m': 60_000,
+  '5m': 300_000,
+  '15m': 900_000,
+  '1h': 3_600_000,
+  '4h': 14_400_000,
+  '1d': 86_400_000,
+  '1w': 604_800_000,
+};
+
+/**
+ * The `endTime` that pins a window to end with the candle that opened at `openTime` (seconds):
+ * that candle's close time. The window then keeps that candle whether Binance compares the end
+ * time with open or close times, and never takes the next one.
+ */
+export function pinnedEndTime(openTime: number, interval: BinanceInterval): number {
+  return openTime * 1000 + INTERVAL_MS[interval] - 1;
+}
 
 export function klinesUrl(host: string, source: BinanceSourceConfig): string {
   const params = new URLSearchParams({
@@ -56,8 +76,12 @@ export async function loadCandles(
     }
   }
   const snapshot = await (options.loadSnapshot ?? loadBundledSnapshot)();
+  // A pinned window shows the snapshot up to its end, unless that leaves nothing to show.
+  const { endTime } = source;
+  const pinned =
+    endTime === undefined ? snapshot : snapshot.filter((candle) => candle.time * 1000 <= endTime);
   return {
-    candles: snapshot.slice(-source.limit),
+    candles: (pinned.length > 0 ? pinned : snapshot).slice(-source.limit),
     origin: 'snapshot',
     host: null,
     loadedAt: now(),

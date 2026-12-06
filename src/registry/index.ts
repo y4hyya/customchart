@@ -1,5 +1,11 @@
 import { CREATION_ONLY_CHART_PATHS } from '../config/library.ts';
 import type { SeriesType } from '../config/types.ts';
+import {
+  CURATED_MARKERS_OPTIONS,
+  CURATED_PRICE_LINE_OPTIONS,
+  CURATED_WATERMARK_LINE_OPTIONS,
+  CURATED_WATERMARK_OPTIONS,
+} from './annotations.ts';
 import { CURATED_CHART_OPTIONS } from './curated.ts';
 import type { ExtractedOption, OptionsFile } from './extracted.ts';
 import generatedJson from './generated/options.json' with { type: 'json' };
@@ -25,7 +31,7 @@ function toMeta(
   }
   return {
     ...curated,
-    description: extracted.description,
+    description: curated.description ?? extracted.description,
     docsUrl: `${DOCS_URL}/${extracted.interface}#${extracted.property.toLowerCase()}`,
     defaultText: extracted.defaultValue,
     recreate: extracted.optional || creationOnly.includes(curated.path),
@@ -62,6 +68,26 @@ export function seriesOptionsFor(type: SeriesType): SeriesOptionMeta[] {
 export const OVERLAY_SCALE_OPTIONS: readonly OptionMeta[] = CURATED_OVERLAY_SCALE_OPTIONS.map(
   (curated) =>
     toMeta({ ...curated, section: 'series', group: 'Overlay scale' }, byPath(GENERATED.priceScale)),
+);
+
+/** Options of one price line (`createPriceLine`), without its price. */
+export const PRICE_LINE_OPTIONS: readonly OptionMeta[] = CURATED_PRICE_LINE_OPTIONS.map((curated) =>
+  toMeta(curated, byPath(GENERATED.priceLine)),
+);
+
+/** Options of a series' markers plugin (`createSeriesMarkers`). */
+export const MARKERS_OPTIONS: readonly OptionMeta[] = CURATED_MARKERS_OPTIONS.map((curated) =>
+  toMeta(curated, byPath(GENERATED.seriesMarkers)),
+);
+
+/** Options of a pane's text watermark (`createTextWatermark`), without its lines. */
+export const WATERMARK_OPTIONS: readonly OptionMeta[] = CURATED_WATERMARK_OPTIONS.map((curated) =>
+  toMeta(curated, byPath(GENERATED.textWatermark)),
+);
+
+/** Options of one line of a text watermark. */
+export const WATERMARK_LINE_OPTIONS: readonly OptionMeta[] = CURATED_WATERMARK_LINE_OPTIONS.map(
+  (curated) => toMeta(curated, byPath(GENERATED.textWatermarkLine)),
 );
 
 function optionKeys(type: SeriesType): ReadonlySet<string> {

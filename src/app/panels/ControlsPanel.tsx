@@ -2,21 +2,28 @@ import { ChevronRight, RotateCcw, Search, X } from 'lucide-react';
 import { Accordion } from 'radix-ui';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 
+import { DEFAULT_DATA_WINDOW } from '../../config/initialConfig.ts';
 import { getPath } from '../../config/paths.ts';
 import { optionsBySection, SECTIONS, type SectionOptions } from '../../registry/index.ts';
 import { useServices, useStudio } from '../../state/context.tsx';
 import { OptionControl } from '../../ui/controls/OptionControl.tsx';
 import { useControlsSync } from '../code/useControlsSync.ts';
+import { AnnotationsSection } from './AnnotationsSection.tsx';
+import { DataSection } from './DataSection.tsx';
 import {
+  annotationCount,
+  binanceSources,
   chartModifiedCount,
+  customSectionMatches,
+  dataModifiedCount,
   isFiltering,
   seriesModifiedCount,
   seriesSectionMatches,
   visibleChartOptions,
+  watermarkCount,
 } from './optionFilter.ts';
 import { SeriesSection } from './SeriesSection.tsx';
-
-const SERIES_TITLE = SECTIONS[0].title;
+import { WatermarkSection } from './WatermarkSection.tsx';
 
 export function ControlsPanel() {
   const { studio } = useServices();
@@ -36,11 +43,101 @@ export function ControlsPanel() {
 
   const filter = { query, modifiedOnly };
   const filtering = isFiltering(filter);
-  const sections = optionsBySection(visibleChartOptions(config.chart, filter));
-  const showSeries = seriesSectionMatches(config, filter);
+  const chartSections = new Map(
+    optionsBySection(visibleChartOptions(config.chart, filter)).map((section) => [
+      section.id,
+      section,
+    ]),
+  );
   const seriesModified = seriesModifiedCount(config);
-  const modifiedCount = chartModifiedCount(config.chart) + seriesModified;
-  const allOpen = [...(showSeries ? ['series'] : []), ...sections.map((section) => section.id)];
+  const dataModified = dataModifiedCount(config);
+  const annotations = annotationCount(config);
+  const watermarks = watermarkCount(config);
+  const optionsModified = chartModifiedCount(config.chart) + seriesModified;
+  const modifiedCount = optionsModified + dataModified + annotations + watermarks;
+  const actions = studio.getState();
+
+  const sections: ReactNode[] = [];
+  const shown: string[] = [];
+  for (const { id, title } of SECTIONS) {
+    let section: ReactNode = null;
+    switch (id) {
+      case 'data':
+        if (customSectionMatches(id, filter, dataModified)) {
+          section = (
+            <Section
+              key={id}
+              id={id}
+              title={title}
+              modified={dataModified}
+              onReset={() => {
+                for (const [sourceId] of binanceSources(config)) {
+                  actions.setDataWindow(sourceId, { ...DEFAULT_DATA_WINDOW, endTime: undefined });
+                }
+              }}
+            >
+              <DataSection />
+            </Section>
+          );
+        }
+        break;
+      case 'series':
+        if (seriesSectionMatches(config, filter)) {
+          section = (
+            <Section
+              key={id}
+              id={id}
+              title={title}
+              modified={seriesModified}
+              onReset={actions.resetSeriesAndPanes}
+            >
+              <SeriesSection filter={filter} />
+            </Section>
+          );
+        }
+        break;
+      case 'annotations':
+        if (customSectionMatches(id, filter, annotations)) {
+          section = (
+            <Section
+              key={id}
+              id={id}
+              title={title}
+              modified={annotations}
+              resetLabel="Remove all"
+              onReset={actions.clearAnnotations}
+            >
+              <AnnotationsSection />
+            </Section>
+          );
+        }
+        break;
+      case 'watermark':
+        if (customSectionMatches(id, filter, watermarks)) {
+          section = (
+            <Section
+              key={id}
+              id={id}
+              title={title}
+              modified={watermarks}
+              resetLabel="Remove all"
+              onReset={actions.clearWatermarks}
+            >
+              <WatermarkSection />
+            </Section>
+          );
+        }
+        break;
+      default: {
+        const options = chartSections.get(id);
+        if (options) section = <ChartSection key={id} section={options} />;
+      }
+    }
+    if (section) {
+      sections.push(section);
+      shown.push(id);
+    }
+  }
 
   return (
     <aside
@@ -87,9 +184,10 @@ export function ControlsPanel() {
           </label>
           <button
             type="button"
-            disabled={modifiedCount === 0}
+            disabled={optionsModified === 0}
+            title="Every option back to its default. Series, data and annotations stay."
             onClick={() => {
-              studio.getState().resetAll();
+              actions.resetAll();
             }}
             className="flex items-center gap-1 rounded px-1.5 py-0.5 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:opacity-40 disabled:hover:bg-transparent"
           >
@@ -101,28 +199,14 @@ export function ControlsPanel() {
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <Accordion.Root
           type="multiple"
-          value={filtering ? allOpen : open}
+          value={filtering ? shown : open}
           onValueChange={(value) => {
             if (!filtering) setOpen(value);
           }}
         >
-          {showSeries && (
-            <Section
-              id="series"
-              title={SERIES_TITLE}
-              modified={seriesModified}
-              onReset={() => {
-                studio.getState().resetSeriesAndPanes();
-              }}
-            >
-              <SeriesSection filter={filter} />
-            </Section>
-          )}
-          {sections.map((section) => (
-            <ChartSection key={section.id} section={section} />
-          ))}
+          {sections}
         </Accordion.Root>
-        {!showSeries && sections.length === 0 && (
+        {sections.length === 0 && (
           <p className="px-1 py-6 text-center text-[13px] text-app-muted">
             {modifiedOnly && !query ? 'Nothing is modified yet.' : 'No options match your search.'}
           </p>
@@ -168,6 +252,8 @@ function Section(props: {
   title: string;
   modified: number;
   onReset: () => void;
+  /** The reset button's text, for sections whose reset removes things. */
+  resetLabel?: string;
   children: ReactNode;
 }) {
   return (
@@ -189,10 +275,10 @@ function Section(props: {
           <button
             type="button"
             onClick={props.onReset}
-            aria-label={`Reset ${props.title}`}
+            aria-label={`${props.resetLabel ?? 'Reset'} ${props.title}`}
             className="rounded px-1.5 py-0.5 text-[11.5px] text-app-muted hover:bg-app-subtle hover:text-app-text"
           >
-            Reset
+            {props.resetLabel ?? 'Reset'}
           </button>
         )}
       </Accordion.Header>

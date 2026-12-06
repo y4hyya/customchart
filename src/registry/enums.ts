@@ -73,3 +73,8 @@ export const SERIES_ENUM_KEYS: Readonly<Record<string, EnumRef>> = enumPaths(
 export const PRICE_SCALE_ENUM_PATHS: Readonly<Record<string, EnumRef>> = enumPaths(
   generated.priceScale,
 );
+
+/** Price line option keys whose values are enums (for `createPriceLine()`). */
+export const PRICE_LINE_ENUM_KEYS: Readonly<Record<string, EnumRef>> = enumPaths(
+  generated.priceLine,
+);

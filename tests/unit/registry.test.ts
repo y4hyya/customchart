@@ -2,6 +2,14 @@ import { version } from 'lightweight-charts';
 import { describe, expect, it } from 'vitest';
 
 import { SERIES_TYPES } from '../../src/config/types.ts';
+import {
+  CURATED_MARKERS_OPTIONS,
+  CURATED_PRICE_LINE_OPTIONS,
+  CURATED_WATERMARK_LINE_OPTIONS,
+  CURATED_WATERMARK_OPTIONS,
+  EXCLUDED_PRICE_LINE_OPTIONS,
+  EXCLUDED_WATERMARK_OPTIONS,
+} from '../../src/registry/annotations.ts';
 import { CURATED_CHART_OPTIONS, EXCLUDED_CHART_OPTIONS } from '../../src/registry/curated.ts';
 import { isEnumRef } from '../../src/registry/enums.ts';
 import type { ExtractedOption, ExtractedType } from '../../src/registry/extracted.ts';
@@ -10,9 +18,12 @@ import {
   GENERATED,
   matchesSearch,
   OVERLAY_SCALE_OPTIONS,
+  PRICE_LINE_OPTIONS,
   SERIES_OPTIONS,
   seriesOptionsFor,
+  WATERMARK_LINE_OPTIONS,
 } from '../../src/registry/index.ts';
+import type { CuratedOption } from '../../src/registry/types.ts';
 import {
   CURATED_OVERLAY_SCALE_OPTIONS,
   CURATED_SERIES_OPTIONS,
@@ -32,6 +43,8 @@ const FITS: Record<ControlSpec['kind'], ExtractedType['kind'][]> = {
   select: ['literal'],
   background: ['union'],
   priceFormat: ['union'],
+  priceFormatter: ['function'],
+  timeFormatter: ['function'],
 };
 
 function expectFit(control: ControlSpec, type: ExtractedType | undefined, label: string): void {
@@ -210,6 +223,37 @@ describe('series option registry', () => {
     );
     expect(candles.map((option) => option.path)).toEqual(
       expect.arrayContaining(['wickVisible', 'wickUpColor', 'wickDownColor']),
+    );
+  });
+});
+
+describe('annotation option registry', () => {
+  const groups: [string, readonly CuratedOption[], ExtractedOption[], Record<string, string>][] = [
+    ['price line', CURATED_PRICE_LINE_OPTIONS, GENERATED.priceLine, EXCLUDED_PRICE_LINE_OPTIONS],
+    ['markers', CURATED_MARKERS_OPTIONS, GENERATED.seriesMarkers, {}],
+    ['watermark', CURATED_WATERMARK_OPTIONS, GENERATED.textWatermark, EXCLUDED_WATERMARK_OPTIONS],
+    ['watermark line', CURATED_WATERMARK_LINE_OPTIONS, GENERATED.textWatermarkLine, {}],
+  ];
+
+  it.each(groups)(
+    'covers every %s option in the typings, or says why not',
+    (_, curated, all, excluded) => {
+      const paths = byPath(all);
+      for (const option of curated) {
+        expectFit(option.control, paths.get(option.path)?.type, option.path);
+      }
+      const covered = new Set([...curated.map((option) => option.path), ...Object.keys(excluded)]);
+      expect(all.map((option) => option.path).filter((path) => !covered.has(path))).toEqual([]);
+      expect(Object.keys(excluded).filter((path) => !paths.has(path))).toEqual([]);
+    },
+  );
+
+  it('links annotation options to the API docs', () => {
+    expect(PRICE_LINE_OPTIONS.find((option) => option.path === 'axisLabelVisible')?.docsUrl).toBe(
+      'https://tradingview.github.io/lightweight-charts/docs/api/interfaces/PriceLineOptions#axislabelvisible',
+    );
+    expect(WATERMARK_LINE_OPTIONS.find((option) => option.path === 'fontSize')?.docsUrl).toBe(
+      'https://tradingview.github.io/lightweight-charts/docs/api/interfaces/TextWatermarkLineOptions#fontsize',
     );
   });
 });

@@ -3,7 +3,8 @@ import type {
   BinanceSourceConfig,
   DataSourceConfig,
   DerivedSourceConfig,
-  SeriesConfig,
+  SeriesBase,
+  SeriesType,
 } from '../config/types.ts';
 import { closeToLine, volumeHistogram } from './derive.ts';
 import type { Candle } from './types.ts';
@@ -16,7 +17,7 @@ import { DEFAULT_VOLUME_DOWN_COLOR, DEFAULT_VOLUME_UP_COLOR } from './volume.ts'
 export type SeriesDataKind =
   { kind: 'ohlc' } | { kind: 'close' } | { kind: 'volume'; upColor: string; downColor: string };
 
-export function isOhlcType(type: SeriesConfig['type']): boolean {
+export function isOhlcType(type: SeriesType): boolean {
   return type === 'Candlestick' || type === 'Bar';
 }
 
@@ -27,7 +28,7 @@ export function isVolumeSource(
 }
 
 export function seriesDataKind(
-  series: SeriesConfig,
+  series: SeriesBase,
   sources: Record<string, DataSourceConfig>,
 ): SeriesDataKind {
   if (isOhlcType(series.type)) return { kind: 'ohlc' };
@@ -42,19 +43,31 @@ export function seriesDataKind(
   return { kind: 'close' };
 }
 
+/** Walks derived sources back to the id of the Binance source they read from. */
+export function rootSourceId(
+  sources: Record<string, DataSourceConfig>,
+  sourceId: string,
+): string | undefined {
+  const seen = new Set<string>();
+  let id = sourceId;
+  let current = sources[id];
+  while (current?.kind === 'derived') {
+    if (seen.has(current.from)) return undefined;
+    seen.add(current.from);
+    id = current.from;
+    current = sources[id];
+  }
+  return current ? id : undefined;
+}
+
 /** Walks derived sources back to the Binance source they read from. */
 export function rootSource(
   sources: Record<string, DataSourceConfig>,
   sourceId: string,
 ): BinanceSourceConfig | undefined {
-  const seen = new Set<string>();
-  let current = sources[sourceId];
-  while (current?.kind === 'derived') {
-    if (seen.has(current.from)) return undefined;
-    seen.add(current.from);
-    current = sources[current.from];
-  }
-  return current;
+  const id = rootSourceId(sources, sourceId);
+  const source = id === undefined ? undefined : sources[id];
+  return source?.kind === 'binance' ? source : undefined;
 }
 
 /** The data items for a kind of series data. */

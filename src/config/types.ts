@@ -55,6 +55,9 @@ interface SeriesConfigOf<T extends SeriesType> {
 
 export type SeriesConfig = { [T in SeriesType]: SeriesConfigOf<T> }[SeriesType];
 
+/** The parts of a series that decide its data and price scale (a config or a plan has them). */
+export type SeriesBase = Pick<SeriesConfig, 'id' | 'type' | 'paneId' | 'dataSourceId' | 'options'>;
+
 /** Series options as stored in the config, for any series type. */
 export type SeriesOptionsPatch = SeriesPartialOptionsMap[SeriesType];
 

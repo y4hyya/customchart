@@ -3,7 +3,7 @@ import type { DeepPartial, PriceScaleOptions } from 'lightweight-charts';
 import type { RuntimeDefaults } from './defaults.ts';
 import { normalizeOptions } from './normalize.ts';
 import { isPlainObject, mergeOptions, type PlainObject } from './paths.ts';
-import type { ChartOptionsPatch, SeriesConfig } from './types.ts';
+import type { ChartOptionsPatch, SeriesBase } from './types.ts';
 
 export type PriceScalePatch = DeepPartial<PriceScaleOptions>;
 
@@ -13,12 +13,12 @@ export function isOverlayScaleId(id: string | undefined): id is string {
 }
 
 /** The price scale id a series asked for, if any (the library picks one when it's unset). */
-export function seriesScaleId(series: SeriesConfig): string | undefined {
+export function seriesScaleId(series: SeriesBase): string | undefined {
   return series.options.priceScaleId;
 }
 
 /** Overlay scale ids used by the series of a pane, in order of first use. */
-export function overlayScaleIds(series: readonly SeriesConfig[], paneId: string): string[] {
+export function overlayScaleIds(series: readonly SeriesBase[], paneId: string): string[] {
   const ids: string[] = [];
   for (const item of series) {
     const id = seriesScaleId(item);

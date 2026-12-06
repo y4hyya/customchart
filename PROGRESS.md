@@ -9,8 +9,8 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 | M2: Registry, controls, undo/redo    | Done        |
 | M3: Series & panes                   | Done        |
 | M4: Codegen targets, highlighting    | Done        |
-| M5: Data controls & annotations      | Next        |
-| M6: Persistence & sharing            | Not started |
+| M5: Data controls & annotations      | Done        |
+| M6: Persistence & sharing            | Next        |
 | M7: Polish & launch                  | Not started |
 
 ## M0: Setup (done)
@@ -130,10 +130,39 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
   - 378 unit, 45 browser and 48 e2e tests. Initial JS is 211.9 KB of the 250 KB budget; the
     highlighter, fflate and the StackBlitz SDK load on demand.
 
-## Next: M5
+## M5: Data controls & annotations (done)
 
-Data controls and annotations: the data window (interval, limit, pinned end time), series markers,
-price lines, pane watermarks, and the price and time formatter presets.
+- **Data section:** interval, candle count, refresh with the load time, and "Pin window", which pins
+  `endTime` to the last candle's close. A warning shows when the bundled snapshot stands in for
+  Binance (cut at the pinned end), and intraday intervals get a one-click "Show times" hint. The
+  exported `loadCandles()` sends the same `endTime`.
+- **Markers:** a list per series with an editor in place: time in UTC, all six positions (a price
+  for the `atPrice*` ones), shape, color, text and size. Add one at the last candle, add five
+  random Buy/Sell markers, remove one or all. Markers outside the loaded window are flagged, and
+  the plugin's draw order and auto-scale sit under the list.
+- **Price lines** per series: the price and every price line option (title, color, width, style,
+  line and axis label visibility, label colors).
+- **Watermarks:** a text watermark per pane, with alignment and any number of lines.
+- **Formatter presets** in Localization & formatters: price (currency, compact, number, percent,
+  decimals) and time (time zone, crosshair date and time styles, 12-hour clock). The preview and
+  the export build the same `Intl` formatters; the export prints them as small named functions.
+- **One kind of row:** price lines, marker options, watermarks and watermark lines are option
+  scopes, so they use the same rows as chart options (tooltip, docs link, default, reset, code
+  tags). `src/registry/annotations.ts` curates them and is checked against the typings like the
+  rest; `extract-options` now also reads `TextWatermarkLineOptions` and `SeriesMarkerBase`.
+- **Panel:** the Data, Markers & price lines and Watermark sections take part in search,
+  "modified only", the counts and code-line reveal. Clicking a marker, price line, watermark or
+  data line in the code opens its control.
+- **Property test:** also adds, edits and removes markers and price lines, sets watermarks and
+  formatter presets, and changes the data window. It passes at 5,000 runs.
+- **Tests:** 439 unit, 53 browser and 59 e2e. A new round-trip fixture, `annotations`, has two
+  panes with watermarks, markers in both (one with `zOrder: 'top'`), two price lines, both
+  formatter presets and a pinned 300-candle window. Initial JS is 227.3 KB of the 250 KB budget.
+
+## Next: M6
+
+Persistence and sharing: the presets gallery and user presets, JSON import and export, share
+links (pinned by default) with config migrations, the localStorage session, and PNG export.
 
 ## Known issues
 
@@ -147,3 +176,5 @@ price lines, pane watermarks, and the price and time formatter presets.
   the M7 accessibility pass.
 - Labels are sized for the macOS and Windows system fonts; wider fallback fonts can truncate the
   longest ones (the tooltip still shows the description).
+- With a time zone preset west of UTC, day ticks sit at UTC midnight and show the previous day's
+  date (see `docs/DECISIONS.md`). The crosshair label is exact.

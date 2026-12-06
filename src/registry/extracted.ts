@@ -35,5 +35,8 @@ export interface OptionsFile {
   priceScale: ExtractedOption[];
   priceLine: ExtractedOption[];
   textWatermark: ExtractedOption[];
+  textWatermarkLine: ExtractedOption[];
   seriesMarkers: ExtractedOption[];
+  /** The fields of one marker (`SeriesMarkerBase`), for descriptions. */
+  seriesMarker: ExtractedOption[];
 }

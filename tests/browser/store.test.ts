@@ -305,3 +305,138 @@ describe('round-trip fixtures', () => {
     expect(normalizeConfig(defaults, config)).toEqual(config);
   });
 });
+
+describe('annotations, formatters and the data window', () => {
+  const store = (): StudioStore => createStudioStore(defaults, createInitialConfig());
+  const candles = (state: StudioStore) => state.getState().config.series[0];
+
+  it('keeps markers in time order and drops the ones the library would throw on', () => {
+    const studio = store();
+    const ids = studio.getState().addMarkers('candles', [
+      { time: 300, position: 'aboveBar', shape: 'arrowDown', color: 'red', text: 'Sell' },
+      { time: 100, position: 'belowBar', shape: 'arrowUp', color: 'green', size: 1 },
+      // A price position without a price.
+      { time: 200, position: 'atPriceTop', shape: 'circle', color: 'blue' },
+    ]);
+    expect(ids).toEqual(['m1', 'm2', 'm3']);
+    expect(candles(studio)?.markers).toEqual([
+      { id: 'm2', time: 100, position: 'belowBar', shape: 'arrowUp', color: 'green' },
+      { id: 'm1', time: 300, position: 'aboveBar', shape: 'arrowDown', color: 'red', text: 'Sell' },
+    ]);
+    studio.getState().updateMarker('candles', 'm1', { position: 'atPriceMiddle', price: 42 });
+    expect(candles(studio)?.markers[1]).toMatchObject({ position: 'atPriceMiddle', price: 42 });
+    studio.getState().setMarkersOption('candles', 'zOrder', 'top');
+    studio.getState().setMarkersOption('candles', 'autoScale', true);
+    expect(candles(studio)?.markersOptions).toEqual({ zOrder: 'top' });
+    studio.getState().removeMarker('candles', 'm2');
+    expect(candles(studio)?.markers.map((marker) => marker.id)).toEqual(['m1']);
+  });
+
+  it('stores price line options that differ from the runtime defaults', () => {
+    const studio = store();
+    const id = studio.getState().addPriceLine('candles', {
+      price: 100,
+      color: defaults.priceLine.color,
+      title: 'Target',
+    });
+    expect(id).toBe('line1');
+    expect(candles(studio)?.priceLines).toEqual([{ id: 'line1', price: 100, title: 'Target' }]);
+    const scope = { kind: 'priceLine', seriesId: 'candles', lineId: 'line1' } as const;
+    studio.getState().setOption(scope, 'lineWidth', 3);
+    studio.getState().setOption(scope, 'lineStyle', defaults.priceLine.lineStyle);
+    studio.getState().resetOption(scope, 'title');
+    expect(candles(studio)?.priceLines).toEqual([{ id: 'line1', price: 100, lineWidth: 3 }]);
+    // The price can't be reset: every price line has one.
+    studio.getState().setPriceLineOption('candles', 'line1', 'price', undefined);
+    expect(candles(studio)?.priceLines[0]?.price).toBe(100);
+    expect(studio.getState().addPriceLine('candles', { price: 1 })).toBe('line2');
+  });
+
+  it('keeps watermarks with lines on panes that have series', () => {
+    const studio = store();
+    studio
+      .getState()
+      .setWatermark('main', { visible: true, lines: [{ text: 'BTC', fontSize: 48 }] });
+    expect(studio.getState().config.panes[0]?.watermark).toEqual({ lines: [{ text: 'BTC' }] });
+    const line = { kind: 'watermarkLine', paneId: 'main', index: 0 } as const;
+    studio.getState().setOption(line, 'fontSize', 64);
+    studio.getState().setOption({ kind: 'watermark', paneId: 'main' }, 'vertAlign', 'top');
+    expect(studio.getState().config.panes[0]?.watermark).toEqual({
+      vertAlign: 'top',
+      lines: [{ text: 'BTC', fontSize: 64 }],
+    });
+    studio.getState().setWatermark('main', { lines: [] });
+    expect(studio.getState().config.panes[0]?.watermark).toBeUndefined();
+    // Without series, the pane (and its watermark) can't be drawn.
+    studio.getState().setWatermark('main', { lines: [{ text: 'BTC' }] });
+    studio.getState().removeSeries('candles');
+    expect(studio.getState().config.panes[0]?.watermark).toBeUndefined();
+  });
+
+  it('clears every annotation, or every watermark, in one change (one undo step)', () => {
+    const studio = store();
+    studio
+      .getState()
+      .addMarkers('candles', [{ time: 1, position: 'inBar', shape: 'square', color: 'red' }]);
+    studio.getState().addPriceLine('candles', { price: 1 });
+    studio.getState().setWatermark('main', { lines: [{ text: 'BTC' }] });
+    let changes = 0;
+    const unsubscribe = studio.subscribe(() => {
+      changes += 1;
+    });
+    studio.getState().clearAnnotations();
+    expect(changes).toBe(1);
+    studio.getState().clearWatermarks();
+    expect(changes).toBe(2);
+    unsubscribe();
+    expect(candles(studio)).toMatchObject({ markers: [], priceLines: [] });
+    expect(studio.getState().config.panes[0]?.watermark).toBeUndefined();
+  });
+
+  it('keeps the candle window within what Binance serves', () => {
+    const studio = store();
+    studio.getState().setDataWindow('btcusdt', { limit: 5000.4, interval: '4h', endTime: 123 });
+    expect(studio.getState().config.dataSources.btcusdt).toEqual({
+      kind: 'binance',
+      symbol: 'BTCUSDT',
+      interval: '4h',
+      limit: 1000,
+      endTime: 123,
+    });
+    studio.getState().setDataWindow('btcusdt', { limit: 0, endTime: undefined });
+    expect(studio.getState().config.dataSources.btcusdt).toEqual({
+      kind: 'binance',
+      symbol: 'BTCUSDT',
+      interval: '4h',
+      limit: 1,
+    });
+  });
+
+  it('keeps valid formatter presets, and a locale the user set', () => {
+    const studio = store();
+    const { setChartOption } = studio.getState();
+    setChartOption('localization.priceFormatter', { preset: 'compact', decimals: 1 });
+    setChartOption('localization.timeFormatter', { preset: 'nope' });
+    // The browser's own language stays when set explicitly, so the export formats the same anywhere.
+    setChartOption('localization.locale', defaults.chart.localization.locale);
+    expect(studio.getState().config.chart.localization).toEqual({
+      locale: defaults.chart.localization.locale,
+      priceFormatter: { preset: 'compact', decimals: 1 },
+    });
+  });
+
+  it('resets formatters with every option, but keeps annotations and the data window', () => {
+    const studio = store();
+    studio.getState().setChartOption('localization.priceFormatter', {
+      preset: 'decimal',
+      decimals: 0,
+    });
+    studio.getState().addPriceLine('candles', { price: 1 });
+    studio.getState().setDataWindow('btcusdt', { interval: '1d' });
+    studio.getState().resetAll();
+    const { config } = studio.getState();
+    expect(config.chart).toEqual({});
+    expect(config.series[0]?.priceLines).toHaveLength(1);
+    expect(config.dataSources.btcusdt).toMatchObject({ interval: '1d' });
+  });
+});

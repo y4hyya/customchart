@@ -24,11 +24,21 @@ export function revealTarget(config: StudioConfig, tag: string): RevealTarget | 
       ? { section: 'series' as const, seriesId: found.id }
       : { section: 'series' as const };
   };
-  if (root === 'series') return series((item) => item.id === id);
-  if (root === 'dataSources') return series((item) => item.dataSourceId === id);
+  if (root === 'series') {
+    if (field === 'markers' || field === 'markersOptions' || field === 'priceLines') {
+      return { section: 'annotations' };
+    }
+    return series((item) => item.id === id);
+  }
+  if (root === 'dataSources') {
+    // The candle window is in the Data section; volume colors are on the volume series' card.
+    if (id !== undefined && config.dataSources[id]?.kind === 'binance') return { section: 'data' };
+    return series((item) => item.dataSourceId === id);
+  }
   if (root === 'panes' && field === 'priceScales') {
     return series((item) => item.paneId === id && item.options.priceScaleId === scaleId);
   }
+  if (root === 'panes' && field === 'watermark') return { section: 'watermark' };
   if (root === 'panes') return { section: 'series' };
   return undefined;
 }

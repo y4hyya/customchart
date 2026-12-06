@@ -29,6 +29,7 @@ export function generateReact(
     emitter.writeCandleType(body, true);
     body.line();
   }
+  if (emitter.writeFormatters(body)) body.line();
   body.line(
     hasData
       ? 'export function Chart({ candles }: { candles: Candle[] }) {'

@@ -23,6 +23,7 @@ function globalScript(
 ): CodeLine[] {
   const emitter = new ChartEmitter(plan, settings, { typescript: false, candlesFor });
   const body = new CodeWriter(indent);
+  if (emitter.writeFormatters(body)) body.line();
   writeChartScript(emitter, body, `document.getElementById(${emitter.str('chart')})`);
   return [
     ...destructureGlobal(emitter.imports(), emitter.semi, indent),

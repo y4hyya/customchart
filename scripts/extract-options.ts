@@ -143,7 +143,9 @@ const file: OptionsFile = {
   priceScale: collect(exportedType('PriceScaleOptions')),
   priceLine: collect(exportedType('PriceLineOptions')),
   textWatermark: collect(exportedType('TextWatermarkOptions')),
+  textWatermarkLine: collect(exportedType('TextWatermarkLineOptions')),
   seriesMarkers: collect(exportedType('SeriesMarkersOptions')),
+  seriesMarker: collect(exportedType('SeriesMarkerBase')),
 };
 
 writeFileSync(OUTPUT, `${JSON.stringify(file, null, 2)}\n`);

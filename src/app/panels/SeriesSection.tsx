@@ -42,6 +42,7 @@ import {
   type OptionFilter,
   type SeriesRows,
 } from './optionFilter.ts';
+import { FieldRow, GroupHeading } from './rows.tsx';
 
 /** The option that best represents a series' color, for the swatch in its header. */
 const MAIN_COLOR: Record<SeriesType, string> = {
@@ -296,14 +297,6 @@ function SeriesCard({
   );
 }
 
-function GroupHeading({ children }: { children: ReactNode }) {
-  return (
-    <h4 className="pt-2 pb-0.5 pl-3 text-[11px] font-medium tracking-wide text-app-muted uppercase">
-      {children}
-    </h4>
-  );
-}
-
 function OptionRows({ options, scope }: { options: readonly OptionMeta[]; scope: OptionScope }) {
   return options.map((meta, index) => {
     const startsGroup = meta.group !== undefined && meta.group !== options[index - 1]?.group;
@@ -314,30 +307,6 @@ function OptionRows({ options, scope }: { options: readonly OptionMeta[]; scope:
       </div>
     );
   });
-}
-
-/** A label and a control, aligned with the option rows. */
-function FieldRow(props: {
-  id: string;
-  label: string;
-  modified?: boolean;
-  /** The tag of the code lines that show this field (see src/state/codeTags.ts). */
-  codeTag?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex h-9 items-center gap-1.5" data-code-tag={props.codeTag}>
-      <span
-        aria-hidden
-        className={`size-1.5 shrink-0 rounded-full ${props.modified ? 'bg-app-accent' : ''}`}
-      />
-      <label htmlFor={props.id} className="min-w-0 flex-1 truncate text-[13px]">
-        {props.label}
-      </label>
-      <div className="flex w-[148px] shrink-0 justify-end">{props.children}</div>
-      <span className="w-[22px] shrink-0" />
-    </div>
-  );
 }
 
 /** Type, pane and price scale of a series, plus the volume colors for volume bars. */

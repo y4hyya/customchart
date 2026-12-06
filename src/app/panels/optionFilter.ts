@@ -1,13 +1,25 @@
+import { DEFAULT_DATA_WINDOW } from '../../config/initialConfig.ts';
 import { getPath } from '../../config/paths.ts';
 import { isOverlayScaleId } from '../../config/scales.ts';
-import type { ChartOptionsPatch, SeriesConfig, StudioConfig } from '../../config/types.ts';
+import type {
+  BinanceSourceConfig,
+  ChartOptionsPatch,
+  SeriesConfig,
+  StudioConfig,
+} from '../../config/types.ts';
 import { isOhlcType, isVolumeSource } from '../../data/seriesData.ts';
 import {
   CHART_OPTIONS,
+  MARKERS_OPTIONS,
   matchesSearch,
   OVERLAY_SCALE_OPTIONS,
+  PRICE_LINE_OPTIONS,
+  SECTIONS,
   seriesOptionsFor,
+  WATERMARK_LINE_OPTIONS,
+  WATERMARK_OPTIONS,
   type OptionMeta,
+  type SectionId,
   type SeriesOptionMeta,
 } from '../../registry/index.ts';
 
@@ -124,4 +136,77 @@ export function seriesSectionMatches(config: StudioConfig, filter: OptionFilter)
     const rows = seriesRows(config, series, filter, names.get(series.id) ?? series.type);
     return rows.options.length > 0 || (rows.scale?.options.length ?? 0) > 0;
   });
+}
+
+/** The Binance sources of a config with their ids (v1 has one). */
+export function binanceSources(config: StudioConfig): [string, BinanceSourceConfig][] {
+  return Object.entries(config.dataSources).filter(
+    (entry): entry is [string, BinanceSourceConfig] => entry[1].kind === 'binance',
+  );
+}
+
+/** Changed values in the Data section: interval, number of candles, pinned end. */
+export function dataModifiedCount(config: StudioConfig): number {
+  let count = 0;
+  for (const [, source] of binanceSources(config)) {
+    if (source.interval !== DEFAULT_DATA_WINDOW.interval) count += 1;
+    if (source.limit !== DEFAULT_DATA_WINDOW.limit) count += 1;
+    if (source.endTime !== undefined) count += 1;
+  }
+  return count;
+}
+
+/** Markers, price lines and markers options of every series. */
+export function annotationCount(config: StudioConfig): number {
+  let count = 0;
+  for (const series of config.series) {
+    count += series.markers.length + series.priceLines.length;
+    if (series.markers.length > 0) count += Object.keys(series.markersOptions ?? {}).length;
+  }
+  return count;
+}
+
+/** Panes with a text watermark. */
+export function watermarkCount(config: StudioConfig): number {
+  return config.panes.filter((pane) => pane.watermark !== undefined).length;
+}
+
+/** The sections with their own editors instead of a list of chart options. */
+export type CustomSectionId = Extract<SectionId, 'data' | 'annotations' | 'watermark'>;
+
+/** What the search box finds these sections by, besides their options' labels and paths. */
+const SECTION_WORDS: Record<CustomSectionId, string> = {
+  data: 'binance btcusdt symbol interval candles limit klines window pin end time refresh snapshot',
+  annotations:
+    'markers price lines createSeriesMarkers createPriceLine buy sell arrow time position shape',
+  watermark: 'text watermark createTextWatermark pane lines font',
+};
+
+const SECTION_OPTIONS: Record<CustomSectionId, readonly OptionMeta[]> = {
+  data: [],
+  annotations: [...MARKERS_OPTIONS, ...PRICE_LINE_OPTIONS],
+  watermark: [...WATERMARK_OPTIONS, ...WATERMARK_LINE_OPTIONS],
+};
+
+/**
+ * Whether a section with its own editors shows under the filter: its title, its words or one of
+ * its options match the search, and it has changes when "modified only" is on.
+ */
+export function customSectionMatches(
+  id: CustomSectionId,
+  filter: OptionFilter,
+  modified: number,
+): boolean {
+  if (filter.modifiedOnly && modified === 0) return false;
+  const words = filter.query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const title = SECTIONS.find((section) => section.id === id)?.title ?? '';
+  const haystack = [
+    title,
+    SECTION_WORDS[id],
+    ...SECTION_OPTIONS[id].flatMap((meta) => [meta.label, meta.path]),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return words.every((word) => haystack.includes(word));
 }

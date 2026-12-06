@@ -215,6 +215,26 @@ export const CURATED_CHART_OPTIONS: readonly CuratedOption[] = [
     ['localization.locale', 'Locale', { kind: 'text', suggestions: LOCALES, validate: 'locale' }],
     ['localization.dateFormat', 'Date format', { kind: 'text', suggestions: DATE_FORMATS }],
   ]),
+  {
+    path: 'localization.priceFormatter',
+    section: 'localization',
+    label: 'Price format',
+    control: { kind: 'priceFormatter' },
+    description:
+      'Formats every price on the chart (price scale, price labels and crosshair) with ' +
+      'Intl.NumberFormat: as a currency, compact (95.1K), a plain number or a percentage, ' +
+      'with a fixed number of decimals. The exported code builds the formatter function.',
+  },
+  {
+    path: 'localization.timeFormatter',
+    section: 'localization',
+    label: 'Time zone',
+    control: { kind: 'timeFormatter' },
+    description:
+      'Shows times in a time zone instead of UTC, on the time axis (timeScale.tickMarkFormatter) ' +
+      "and in the crosshair's time label (localization.timeFormatter), with " +
+      'Intl.DateTimeFormat. The exported code builds both formatter functions.',
+  },
 
   ...inSection('advanced', undefined, [
     ['hoveredSeriesOnTop', 'Hovered series on top', toggle],
@@ -244,10 +264,11 @@ export const EXCLUDED_CHART_OPTIONS: Readonly<Record<string, string>> = {
   autoSize: 'Sizing is a code export setting (autoSize or a fixed size).',
   addDefaultPane: 'The studio always has a main pane.',
   'layout.colorParsers': 'Takes functions; out of scope for a visual editor.',
-  'localization.priceFormatter': 'Formatter presets arrive in M5.',
-  'localization.timeFormatter': 'Formatter presets arrive in M5.',
-  'localization.tickmarksPriceFormatter': 'Formatter presets arrive in M5.',
-  'localization.percentageFormatter': 'Formatter presets arrive in M5.',
-  'localization.tickmarksPercentageFormatter': 'Formatter presets arrive in M5.',
-  'timeScale.tickMarkFormatter': 'Formatter presets arrive in M5.',
+  'localization.tickmarksPriceFormatter':
+    'Takes a function of all visible prices; the price format preset covers the common cases.',
+  'localization.percentageFormatter':
+    'Only used by percentage price scales; out of scope for the formatter presets.',
+  'localization.tickmarksPercentageFormatter':
+    'Only used by percentage price scales; out of scope for the formatter presets.',
+  'timeScale.tickMarkFormatter': 'Set by the time zone preset (localization.timeFormatter).',
 };

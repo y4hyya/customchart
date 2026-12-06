@@ -1,6 +1,7 @@
 import type { EnumRef } from './enums.ts';
 
 export const SECTIONS = [
+  { id: 'data', title: 'Data' },
   { id: 'series', title: 'Series & panes' },
   { id: 'layout', title: 'Layout' },
   { id: 'grid', title: 'Grid' },
@@ -9,6 +10,8 @@ export const SECTIONS = [
   { id: 'timeScale', title: 'Time scale' },
   { id: 'interaction', title: 'Interaction' },
   { id: 'localization', title: 'Localization & formatters' },
+  { id: 'annotations', title: 'Markers & price lines' },
+  { id: 'watermark', title: 'Watermark' },
   { id: 'advanced', title: 'Advanced' },
 ] as const;
 
@@ -24,7 +27,11 @@ export type ControlSpec =
   /** `layout.background`: a solid color or a vertical gradient. */
   | { kind: 'background' }
   /** A series' `priceFormat`: price, volume or percent, with precision and minimum move. */
-  | { kind: 'priceFormat' };
+  | { kind: 'priceFormat' }
+  /** `localization.priceFormatter` as a preset (see src/config/formatters.ts). */
+  | { kind: 'priceFormatter' }
+  /** `localization.timeFormatter` and the time axis' tick marks as a time zone preset. */
+  | { kind: 'timeFormatter' };
 
 /** The UI-only half of an option's metadata, written by hand in `curated.ts`. */
 export interface CuratedOption {
@@ -36,10 +43,12 @@ export interface CuratedOption {
   control: ControlSpec;
   /** Shows a notice while the option is off (the license asks for TradingView attribution). */
   notice?: 'attribution';
+  /** Replaces the typings' description, for presets that stand in for a function. */
+  description?: string;
 }
 
 /** Curated UI details merged with what the typings say about the option. */
-export interface OptionMeta extends CuratedOption {
+export interface OptionMeta extends Omit<CuratedOption, 'description'> {
   description: string;
   docsUrl: string;
   /** The typings' `@defaultValue` text, for display. Real defaults are read at runtime. */

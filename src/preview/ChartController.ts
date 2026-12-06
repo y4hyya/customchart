@@ -1,13 +1,23 @@
 import {
   createChart,
+  createSeriesMarkers,
+  createTextWatermark,
   type IChartApi,
+  type IPaneApi,
+  type IPriceLine,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type ITextWatermarkPluginApi,
   type SeriesDataItemTypeMap,
   type SeriesDefinition,
+  type SeriesMarkersOptions,
   type SeriesType as LibrarySeriesType,
+  type Time,
 } from 'lightweight-charts';
 
+import type { WatermarkConfig } from '../config/annotations.ts';
 import { defaultStretchFactor, type RuntimeDefaults } from '../config/defaults.ts';
+import { formatterOptions } from '../config/formatters.ts';
 import {
   REBUILD_CHART_PATHS,
   REBUILD_SERIES_PATHS,
@@ -21,22 +31,40 @@ import {
   deepEqual,
   getPath,
   isPlainObject,
+  mergeOptions,
   setPath,
   type PlainObject,
 } from '../config/paths.ts';
 import type { ChartPlan, SeriesPlan } from '../config/plan.ts';
-import { takeChartSnapshot, type ChartSnapshot } from './chartSnapshot.ts';
+import { takeChartSnapshot, type ChartSnapshot, type SnapshotExtras } from './chartSnapshot.ts';
 
 /** Data items per series id. A new array reference means the data changed. */
 export type SeriesDataMap = ReadonlyMap<string, readonly unknown[]>;
 
 type SeriesData = SeriesDataItemTypeMap[LibrarySeriesType][];
 
+interface MountedMarkers {
+  plugin: ISeriesMarkersPluginApi<Time>;
+  /** As created: the plugin has no options getter. */
+  options: Partial<SeriesMarkersOptions> | undefined;
+}
+
 interface MountedSeries {
   plan: SeriesPlan;
   api: ISeriesApi<LibrarySeriesType>;
   /** The data the series shows. While new data loads, that's still the old data. */
   data: readonly unknown[] | undefined;
+  /** The markers plugin, while the series has markers. */
+  markers: MountedMarkers | null;
+  /** In the plan's order. */
+  priceLines: IPriceLine[];
+}
+
+interface MountedWatermark {
+  pane: IPaneApi<Time>;
+  plugin: ITextWatermarkPluginApi<Time>;
+  /** As created: watermark plugins have no options getter. */
+  options: WatermarkConfig;
 }
 
 const barsKeys = new WeakMap<readonly unknown[], string>();
@@ -111,6 +139,8 @@ export class ChartController {
   private data: SeriesDataMap = new Map();
   /** Overlay scale overrides as last applied, by pane id and scale id. */
   private appliedScales = new Map<string, PlainObject>();
+  /** Text watermarks by pane index. */
+  private readonly watermarks = new Map<number, MountedWatermark>();
 
   constructor(defaults: RuntimeDefaults) {
     this.defaults = defaults;
@@ -134,6 +164,7 @@ export class ChartController {
     this.chart = null;
     this.plan = null;
     this.series.clear();
+    this.watermarks.clear();
     this.container = null;
   }
 
@@ -151,23 +182,39 @@ export class ChartController {
   }
 
   snapshot(): ChartSnapshot | null {
-    return this.chart ? takeChartSnapshot(this.chart) : null;
+    return this.chart ? takeChartSnapshot(this.chart, this.snapshotExtras()) : null;
+  }
+
+  /** What the library can't report back: the markers plugins and the watermark options. */
+  private snapshotExtras(): SnapshotExtras {
+    const markers = new Map<unknown, { plugin: ISeriesMarkersPluginApi<Time>; options: unknown }>();
+    for (const mounted of this.series.values()) {
+      if (mounted.markers) markers.set(mounted.api, mounted.markers);
+    }
+    const watermarks = new Map<unknown, unknown>();
+    for (const watermark of this.watermarks.values()) {
+      watermarks.set(watermark.pane, watermark.options);
+    }
+    return { markers, watermarks };
   }
 
   private build(plan: ChartPlan, data: SeriesDataMap): IChartApi | null {
     if (!this.container) return null;
     // Options are cloned at the library boundary: the config is frozen, and the library may keep
     // references to the objects it's given and merge into them later.
-    const chart = createChart(this.container, { ...deepClone(plan.chart), autoSize: true });
+    const options = mergeOptions(deepClone(plan.chart), formatterOptions(plan.formatters));
+    const chart = createChart(this.container, { ...options, autoSize: true });
     for (let index = 1; index < plan.panes.length; index += 1) chart.addPane(true);
     chart.panes()[0]?.setPreserveEmptyPane(true);
     this.chart = chart;
     this.series.clear();
     this.appliedScales.clear();
+    this.watermarks.clear();
     for (const series of plan.series) this.addSeries(chart, series, data.get(series.id));
     this.syncSeriesOrder(plan);
     this.syncPanes(chart, plan);
     this.syncPriceScales(chart, plan, true);
+    this.syncWatermarks(chart, plan);
     this.plan = plan;
     this.data = data;
     return chart;
@@ -217,6 +264,15 @@ export class ChartController {
       if (result.kind === 'rebuild') return false;
       if (Object.keys(result.patch).length > 0) chart.applyOptions(deepClone(result.patch));
     }
+    if (!deepEqual(previous.formatters, plan.formatters)) {
+      // A formatter can't be taken off in place: `tickMarkFormatter` has no null, and the
+      // localization formatters would keep `null` where a fresh chart has nothing.
+      const removed =
+        (previous.formatters.price !== undefined && plan.formatters.price === undefined) ||
+        (previous.formatters.time !== undefined && plan.formatters.time === undefined);
+      if (removed) return false;
+      chart.applyOptions(formatterOptions(plan.formatters));
+    }
 
     const bars = this.barsOnChart();
     const movedSeries = this.syncSeries(chart, plan, data);
@@ -236,6 +292,7 @@ export class ChartController {
       plan.chart.overlayPriceScales,
     );
     if (!this.syncPriceScales(chart, plan, overlayChanged || movedSeries)) return false;
+    this.syncWatermarks(chart, plan);
     this.plan = plan;
     this.data = data;
     return true;
@@ -250,7 +307,7 @@ export class ChartController {
     const wanted = new Set(plan.series.map((series) => series.id));
     for (const [id, mounted] of this.series) {
       if (!wanted.has(id)) {
-        chart.removeSeries(mounted.api);
+        this.removeSeries(chart, mounted);
         this.series.delete(id);
         movedSeries = true;
       }
@@ -260,7 +317,7 @@ export class ChartController {
       const mounted = this.series.get(next.id);
       const nextData = data.get(next.id);
       if (mounted?.plan.type !== next.type) {
-        if (mounted) chart.removeSeries(mounted.api);
+        if (mounted) this.removeSeries(chart, mounted);
         this.addSeries(chart, next, nextData);
         movedSeries = true;
         continue;
@@ -272,7 +329,7 @@ export class ChartController {
         REBUILD_SERIES_PATHS,
       );
       if (result.kind === 'rebuild') {
-        chart.removeSeries(mounted.api);
+        this.removeSeries(chart, mounted);
         this.addSeries(chart, next, nextData);
         movedSeries = true;
         continue;
@@ -286,7 +343,10 @@ export class ChartController {
         movedSeries = true;
       }
       if (nextData && nextData !== mounted.data) mounted.api.setData(nextData as SeriesData);
-      this.series.set(next.id, { plan: next, api: mounted.api, data: nextData ?? mounted.data });
+      const updated: MountedSeries = { ...mounted, plan: next, data: nextData ?? mounted.data };
+      this.syncPriceLines(updated, mounted.plan);
+      this.syncMarkers(updated, mounted.plan);
+      this.series.set(next.id, updated);
     }
     this.syncSeriesOrder(plan);
     return movedSeries;
@@ -302,7 +362,80 @@ export class ChartController {
     const definition = SERIES_DEFINITIONS[plan.type] as SeriesDefinition<LibrarySeriesType>;
     const api = chart.addSeries(definition, deepClone(plan.options), plan.paneIndex);
     if (data) api.setData(data as SeriesData);
-    this.series.set(plan.id, { plan, api, data });
+    const mounted: MountedSeries = { plan, api, data, markers: null, priceLines: [] };
+    this.syncPriceLines(mounted, undefined);
+    this.syncMarkers(mounted, undefined);
+    this.series.set(plan.id, mounted);
+  }
+
+  private removeSeries(chart: IChartApi, mounted: MountedSeries): void {
+    mounted.markers?.plugin.detach();
+    chart.removeSeries(mounted.api);
+  }
+
+  /**
+   * Price lines follow the plan in order. Edits to existing lines go in place; adding or removing
+   * one creates them all again, so the series lists them in the plan's order.
+   */
+  private syncPriceLines(mounted: MountedSeries, previous: SeriesPlan | undefined): void {
+    const lines = mounted.plan.priceLines;
+    if (previous && deepEqual(previous.priceLines, lines)) return;
+    if (previous?.priceLines.length === lines.length) {
+      lines.forEach((line, index) => {
+        if (deepEqual(previous.priceLines[index], line)) return;
+        // Every option, defaults included, so removed values go back to their defaults.
+        mounted.priceLines[index]?.applyOptions({
+          ...deepClone(this.defaults.priceLine),
+          ...deepClone(line),
+        });
+      });
+      return;
+    }
+    for (const line of mounted.priceLines) mounted.api.removePriceLine(line);
+    mounted.priceLines = lines.map((line) => mounted.api.createPriceLine(deepClone(line)));
+  }
+
+  /** The markers plugin exists while the series has markers; new options create it again. */
+  private syncMarkers(mounted: MountedSeries, previous: SeriesPlan | undefined): void {
+    const { markers, markersOptions } = mounted.plan;
+    const sameOptions = deepEqual(previous?.markersOptions, markersOptions);
+    if (previous && sameOptions && deepEqual(previous.markers, markers)) return;
+    if (mounted.markers && (markers.length === 0 || !sameOptions)) {
+      mounted.markers.plugin.detach();
+      mounted.markers = null;
+    }
+    if (markers.length === 0) return;
+    if (mounted.markers) {
+      mounted.markers.plugin.setMarkers(deepClone(markers));
+      return;
+    }
+    const options = markersOptions && deepClone(markersOptions);
+    mounted.markers = {
+      plugin: createSeriesMarkers(mounted.api, deepClone(markers), options),
+      options,
+    };
+  }
+
+  /** One text watermark per pane that has one; a changed watermark is created again. */
+  private syncWatermarks(chart: IChartApi, plan: ChartPlan): void {
+    const panes = chart.panes();
+    for (const [index, mounted] of this.watermarks) {
+      const next = plan.panes[index]?.watermark;
+      if (mounted.pane !== panes[index] || !deepEqual(mounted.options, next)) {
+        mounted.plugin.detach();
+        this.watermarks.delete(index);
+      }
+    }
+    plan.panes.forEach((pane, index) => {
+      const api = panes[index];
+      if (!pane.watermark || !api || this.watermarks.has(index)) return;
+      const options = deepClone(pane.watermark);
+      this.watermarks.set(index, {
+        pane: api,
+        plugin: createTextWatermark(api, deepClone(options)),
+        options,
+      });
+    });
   }
 
   /** Series are drawn in config order within each pane. */

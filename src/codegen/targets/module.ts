@@ -12,6 +12,7 @@ export function generateModule(
 ): CodeLine[] {
   const emitter = new ChartEmitter(plan, settings, options);
   const body = new CodeWriter();
+  if (emitter.writeFormatters(body)) body.line();
   if (settings.sizing.mode === 'autoSize') {
     body.line('// The chart fills the element with id "chart", so give that element a height.', [
       'codegen.autoSize',

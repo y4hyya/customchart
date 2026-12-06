@@ -1,5 +1,11 @@
 import { LIB_VERSION } from './library.ts';
-import { CONFIG_VERSION, type StudioConfig } from './types.ts';
+import { CONFIG_VERSION, type BinanceSourceConfig, type StudioConfig } from './types.ts';
+
+/** The candle window a first-time visitor sees, and what the Data section resets to. */
+export const DEFAULT_DATA_WINDOW = {
+  interval: '1h',
+  limit: 500,
+} as const satisfies Pick<BinanceSourceConfig, 'interval' | 'limit'>;
 
 /** What a first-time visitor sees: library defaults, one candlestick series of BTCUSDT 1h. */
 export function createInitialConfig(): StudioConfig {
@@ -22,7 +28,7 @@ export function createInitialConfig(): StudioConfig {
       },
     ],
     dataSources: {
-      btcusdt: { kind: 'binance', symbol: 'BTCUSDT', interval: '1h', limit: 500 },
+      btcusdt: { kind: 'binance', symbol: 'BTCUSDT', ...DEFAULT_DATA_WINDOW },
     },
   };
 }

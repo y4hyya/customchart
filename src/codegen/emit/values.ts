@@ -2,6 +2,27 @@ import { isPlainObject, type PlainObject } from '../../config/paths.ts';
 import { enumMemberName, type EnumRef } from '../../registry/enums.ts';
 import type { CodeWriter } from '../lines.ts';
 
+/**
+ * Code printed as is where a value would go: a function or a variable. When `key: head body`
+ * doesn't fit, it breaks after `head` (an arrow's `=>`), the way Prettier breaks it. `tags`
+ * replaces the line's tags (a value can show another option than its own path).
+ */
+export class RawCode {
+  readonly head: string;
+  readonly body: string | undefined;
+  readonly tags: readonly string[] | undefined;
+
+  constructor(head: string, options: { body?: string; tags?: readonly string[] } = {}) {
+    this.head = head;
+    this.body = options.body;
+    this.tags = options.tags;
+  }
+
+  get code(): string {
+    return this.body === undefined ? this.head : `${this.head} ${this.body}`;
+  }
+}
+
 export interface ValueContext {
   quote: "'" | '"';
   /** Which enum, if any, the option at this path (relative to the options object) uses. */
@@ -71,6 +92,14 @@ export function writeProperties(
     const childOptionPath = optionPath === '' ? key : `${optionPath}.${key}`;
     const tag = `${pathPrefix}.${childOptionPath}`;
     const printedKey = printKey(key, context.quote);
+    if (item instanceof RawCode) {
+      writeRawCode(writer, printedKey, item, item.tags ?? [tag]);
+      continue;
+    }
+    if (Array.isArray(item)) {
+      writeArray(writer, `${printedKey}: `, item, context, pathPrefix, childOptionPath);
+      continue;
+    }
     if (isPlainObject(item)) {
       writer.line(`${printedKey}: {`, [tag]);
       writer.indented(() => {
@@ -91,4 +120,75 @@ export function writeProperties(
       }
     }
   }
+}
+
+function writeRawCode(
+  writer: CodeWriter,
+  printedKey: string,
+  value: RawCode,
+  tags: readonly string[],
+): void {
+  if (value.code === printedKey) {
+    writer.line(`${printedKey},`, tags);
+    return;
+  }
+  const line = `${printedKey}: ${value.code},`;
+  if (writer.fits(line) || value.body === undefined) {
+    writer.line(line, tags);
+    return;
+  }
+  writer.line(`${printedKey}: ${value.head}`, tags);
+  writer.indented(() => {
+    writer.line(`${value.body ?? ''},`, tags);
+  });
+}
+
+/**
+ * An array value: objects one per item, always expanded like the options objects; scalars on
+ * one line if they fit, else one per line.
+ */
+function writeArray(
+  writer: CodeWriter,
+  prefix: string,
+  items: readonly unknown[],
+  context: ValueContext,
+  pathPrefix: string,
+  optionPath: string,
+): void {
+  const tag = [`${pathPrefix}.${optionPath}`];
+  if (items.length === 0) {
+    writer.line(`${prefix}[],`, tag);
+    return;
+  }
+  if (!items.some(isPlainObject)) {
+    const printed = items.map((item) => printScalar(item, optionPath, context));
+    const flat = `${prefix}[${printed.join(', ')}],`;
+    if (writer.fits(flat)) {
+      writer.line(flat, tag);
+      return;
+    }
+    writer.line(`${prefix}[`, tag);
+    writer.indented(() => {
+      for (const item of printed) writer.line(`${item},`, tag);
+    });
+    writer.line('],', tag);
+    return;
+  }
+  writer.line(`${prefix}[`, tag);
+  writer.indented(() => {
+    items.forEach((item, index) => {
+      const itemPath = `${optionPath}.${String(index)}`;
+      const itemTag = [`${pathPrefix}.${itemPath}`];
+      if (!isPlainObject(item)) {
+        writer.line(`${printScalar(item, itemPath, context)},`, itemTag);
+        return;
+      }
+      writer.line('{', itemTag);
+      writer.indented(() => {
+        writeProperties(writer, item, context, pathPrefix, itemPath);
+      });
+      writer.line('},', itemTag);
+    });
+  });
+  writer.line('],', tag);
 }

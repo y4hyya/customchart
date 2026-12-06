@@ -3,9 +3,10 @@ interface ToggleControlProps {
   value: boolean;
   onChange: (value: boolean) => void;
   describedBy?: string;
+  disabled?: boolean;
 }
 
-export function ToggleControl({ id, value, onChange, describedBy }: ToggleControlProps) {
+export function ToggleControl({ id, value, onChange, describedBy, disabled }: ToggleControlProps) {
   return (
     <button
       id={id}
@@ -13,10 +14,11 @@ export function ToggleControl({ id, value, onChange, describedBy }: ToggleContro
       role="switch"
       aria-checked={value}
       aria-describedby={describedBy}
+      disabled={disabled}
       onClick={() => {
         onChange(!value);
       }}
-      className={`relative ml-auto flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors ${
+      className={`relative ml-auto flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors disabled:opacity-40 ${
         value ? 'bg-app-accent' : 'bg-app-border'
       }`}
     >

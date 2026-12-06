@@ -3776,6 +3776,74 @@
       "defaultValue": "`[]`"
     }
   ],
+  "textWatermarkLine": [
+    {
+      "path": "color",
+      "interface": "TextWatermarkLineOptions",
+      "property": "color",
+      "description": "Watermark color.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`'rgba(0, 0, 0, 0.5)'`"
+    },
+    {
+      "path": "text",
+      "interface": "TextWatermarkLineOptions",
+      "property": "text",
+      "description": "Text of the watermark. Word wrapping is not supported.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    },
+    {
+      "path": "fontSize",
+      "interface": "TextWatermarkLineOptions",
+      "property": "fontSize",
+      "description": "Font size in pixels.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": false,
+      "defaultValue": "`48`"
+    },
+    {
+      "path": "lineHeight",
+      "interface": "TextWatermarkLineOptions",
+      "property": "lineHeight",
+      "description": "Line height in pixels.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true,
+      "defaultValue": "`1.2 * fontSize`"
+    },
+    {
+      "path": "fontFamily",
+      "interface": "TextWatermarkLineOptions",
+      "property": "fontFamily",
+      "description": "Font family.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif`"
+    },
+    {
+      "path": "fontStyle",
+      "interface": "TextWatermarkLineOptions",
+      "property": "fontStyle",
+      "description": "Font style.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false,
+      "defaultValue": "`''`"
+    }
+  ],
   "seriesMarkers": [
     {
       "path": "autoScale",
@@ -3803,6 +3871,104 @@
       },
       "optional": false,
       "defaultValue": "`normal`"
+    }
+  ],
+  "seriesMarker": [
+    {
+      "path": "time",
+      "interface": "SeriesMarkerBase",
+      "property": "time",
+      "description": "The time of the marker.",
+      "type": {
+        "kind": "other",
+        "text": "NonNullable<TimeType>"
+      },
+      "optional": false
+    },
+    {
+      "path": "position",
+      "interface": "SeriesMarkerBase",
+      "property": "position",
+      "description": "The position of the marker.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "aboveBar",
+          "belowBar",
+          "inBar",
+          "atPriceTop",
+          "atPriceBottom",
+          "atPriceMiddle"
+        ]
+      },
+      "optional": false
+    },
+    {
+      "path": "shape",
+      "interface": "SeriesMarkerBase",
+      "property": "shape",
+      "description": "The shape of the marker.",
+      "type": {
+        "kind": "literal",
+        "values": [
+          "circle",
+          "square",
+          "arrowUp",
+          "arrowDown"
+        ]
+      },
+      "optional": false
+    },
+    {
+      "path": "color",
+      "interface": "SeriesMarkerBase",
+      "property": "color",
+      "description": "The color of the marker.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": false
+    },
+    {
+      "path": "id",
+      "interface": "SeriesMarkerBase",
+      "property": "id",
+      "description": "The ID of the marker.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true
+    },
+    {
+      "path": "text",
+      "interface": "SeriesMarkerBase",
+      "property": "text",
+      "description": "The optional text of the marker.",
+      "type": {
+        "kind": "string"
+      },
+      "optional": true
+    },
+    {
+      "path": "size",
+      "interface": "SeriesMarkerBase",
+      "property": "size",
+      "description": "The optional size of the marker.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true,
+      "defaultValue": "`1`"
+    },
+    {
+      "path": "price",
+      "interface": "SeriesMarkerBase",
+      "property": "price",
+      "description": "The price value for exact Y-axis positioning.\n\nRequired when using {@link SeriesMarkerPricePosition} position type.",
+      "type": {
+        "kind": "number"
+      },
+      "optional": true
     }
   ]
 }

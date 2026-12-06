@@ -17,30 +17,57 @@ const STANDALONE = readFileSync(
 
 declare global {
   interface Window {
-    /** Charts created by an exported page, captured by the init script below. */
+    /** Charts created by an exported page, captured by the init scripts below. */
     __exportedCharts?: IChartApi[];
+    /** Markers plugins by series, with the options they were created with. */
+    __exportedMarkers?: Map<unknown, { plugin: unknown; options: unknown }>;
+    /** Text watermark options by pane. */
+    __exportedWatermarks?: Map<unknown, unknown>;
   }
+}
+
+type Factory = (...args: unknown[]) => unknown;
+
+interface Library {
+  createChart: Factory;
+  createSeriesMarkers: Factory;
+  createTextWatermark: Factory;
 }
 
 /**
  * Runs in the exported page before its scripts. The standalone build assigns a frozen namespace
- * to `window.LightweightCharts`; this setter swaps in a copy whose createChart remembers the
- * chart, so the generated code itself never needs a test hook.
+ * to `window.LightweightCharts`; this setter swaps in a copy whose factories remember what they
+ * create (the chart, markers plugins, watermarks), so the generated code itself never needs a
+ * test hook.
  */
 function captureCharts(): void {
   const charts: unknown[] = [];
+  const markers = new Map<unknown, { plugin: unknown; options: unknown }>();
+  const watermarks = new Map<unknown, unknown>();
   let library: unknown;
   Object.defineProperty(window, '__exportedCharts', { value: charts });
+  Object.defineProperty(window, '__exportedMarkers', { value: markers });
+  Object.defineProperty(window, '__exportedWatermarks', { value: watermarks });
   Object.defineProperty(window, 'LightweightCharts', {
     configurable: true,
     get: () => library,
-    set: (namespace: { createChart: (...args: unknown[]) => unknown }) => {
+    set: (namespace: Library) => {
       library = {
         ...namespace,
         createChart: (...args: unknown[]) => {
           const chart = namespace.createChart(...args);
           charts.push(chart);
           return chart;
+        },
+        createSeriesMarkers: (series: unknown, list: unknown, options: unknown) => {
+          const plugin = namespace.createSeriesMarkers(series, list, options);
+          markers.set(series, { plugin, options });
+          return plugin;
+        },
+        createTextWatermark: (pane: unknown, options: unknown) => {
+          const plugin = namespace.createTextWatermark(pane, options);
+          watermarks.set(pane, options);
+          return plugin;
         },
       };
     },
@@ -93,9 +120,9 @@ export async function openExport(page: Page, html: string): Promise<OpenedExport
 const NODE_MODULES = new URL('../../node_modules/', import.meta.url);
 
 /**
- * What the page imports as `lightweight-charts`: the real ES module build, with a createChart
- * that remembers the chart. (Module namespaces are frozen, so this stands in for the trap that
- * `captureCharts` sets on the global.)
+ * What the page imports as `lightweight-charts`: the real ES module build, with factories that
+ * remember what they create. (Module namespaces are frozen, so this stands in for the trap that
+ * `captureCharts` sets on the global.) Local exports win over the `export *` names.
  */
 const LIBRARY_WRAPPER = `import * as library from '/lib/lightweight-charts.mjs';
 export * from '/lib/lightweight-charts.mjs';
@@ -103,6 +130,16 @@ export function createChart(...args) {
   const chart = library.createChart(...args);
   window.__exportedCharts.push(chart);
   return chart;
+}
+export function createSeriesMarkers(series, markers, options) {
+  const plugin = library.createSeriesMarkers(series, markers, options);
+  window.__exportedMarkers.set(series, { plugin, options });
+  return plugin;
+}
+export function createTextWatermark(pane, options) {
+  const plugin = library.createTextWatermark(pane, options);
+  window.__exportedWatermarks.set(pane, options);
+  return plugin;
 }
 `;
 
@@ -157,6 +194,8 @@ export async function openModuleExport(
   });
   await page.addInitScript(() => {
     Object.defineProperty(window, '__exportedCharts', { value: [] });
+    Object.defineProperty(window, '__exportedMarkers', { value: new Map() });
+    Object.defineProperty(window, '__exportedWatermarks', { value: new Map() });
   });
   await page.goto(`${EXPORT_ORIGIN}/`);
   await waitForExportedChart(page);
@@ -165,5 +204,6 @@ export async function openModuleExport(
 
 /** The same snapshot the app takes of its preview, taken inside the exported page. */
 export function exportSnapshot(page: Page): Promise<unknown> {
-  return page.evaluate(`(${takeChartSnapshot.toString()})(window.__exportedCharts[0])`);
+  const extras = '{ markers: window.__exportedMarkers, watermarks: window.__exportedWatermarks }';
+  return page.evaluate(`(${takeChartSnapshot.toString()})(window.__exportedCharts[0], ${extras})`);
 }

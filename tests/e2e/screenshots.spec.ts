@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 
 import { loadConfig, openApp } from '../support/app.ts';
 import { readConfigFixtures } from '../support/fixtures.ts';
@@ -80,5 +80,39 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-add-series.png` });
       await page.keyboard.press('Escape');
     }
+
+    // M5: the data window, markers and price lines, watermarks and the formatter presets.
+    const annotations = fixture('annotations');
+    if (annotations) {
+      await loadConfig(page, annotations);
+      await openOnly(page, /^Data/);
+      await page.getByRole('tab', { name: 'TS' }).click();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-data.png` });
+      await openOnly(page, /^Markers & price lines/);
+      await page
+        .getByRole('button', { name: /^Edit marker at/ })
+        .nth(2)
+        .click();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-markers.png` });
+      await page.getByRole('button', { name: /^Edit price line at 60,000/ }).click();
+      await page
+        .getByRole('group', { name: /^Edit price line at 60,000/ })
+        .scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-price-lines.png` });
+      await openOnly(page, /^Watermark/);
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-watermark.png` });
+      await openOnly(page, /^Localization/);
+      await page.locator('[data-code-tag="chart.localization.timeFormatter"]').first().hover();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-formatters.png` });
+    }
   });
+}
+
+/** Collapses every open section of the controls panel, then opens one. */
+async function openOnly(page: Page, title: RegExp): Promise<void> {
+  const panel = page.getByRole('complementary', { name: 'Chart options' });
+  const open = panel.locator('button[aria-expanded="true"][data-state="open"]');
+  while ((await open.count()) > 0) await open.first().click();
+  await panel.getByRole('button', { name: title }).click();
 }

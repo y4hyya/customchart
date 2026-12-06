@@ -31,14 +31,26 @@ These were checked in the installed package, not recalled from memory.
   those cases.
 - **Context-dependent defaults:** `localization.locale` defaults to `navigator.language`. The left
   price scale is hidden by default and the right one visible. A series' default `priceScaleId`
-  depends on which scale is visible. Watermark plugins have no `options()` getter, so their defaults
-  come from the typings' `@defaultValue` tags.
+  depends on which scale is visible. The watermark and markers plugins have no `options()` getter,
+  so their defaults come from the typings' `@defaultValue` tags (a unit test checks the watermark
+  ones against the typings).
+- **Price lines:** a price line's runtime default `lineStyle` is `LineStyle.Dashed`, though the
+  typings' `@defaultValue` says `LineStyle.Solid`. Runtime defaults win: a dashed line exports no
+  `lineStyle`, a solid one exports `lineStyle: LineStyle.Solid`.
 - **v5.3 API used instead of remove + re-add:** `series.moveToPane()`, `series.setSeriesOrder()`,
   `chart.addPane(preserveEmptyPane)`, `chart.removePane()`, `series.data()`, `series.priceLines()`.
   Only a change of series _type_ needs remove + re-add.
 - **Markers:** six positions (`aboveBar`, `belowBar`, `inBar`, plus `atPriceTop`, `atPriceBottom`,
   `atPriceMiddle`, which need a `price`). `createSeriesMarkers` options: `autoScale`, `zOrder`
-  (`'top' | 'aboveSeries' | 'normal'`).
+  (`'top' | 'aboveSeries' | 'normal'`). A price position without a `price` throws, so the config
+  drops such markers; it keeps the rest sorted by time.
+- **Tick marks follow UTC.** `timeScale.tickMarkFormatter` only relabels ticks: the library still
+  places day, month and year ticks at UTC boundaries. With a time zone west of UTC, the tick at UTC
+  midnight shows the previous day's date. The library's documented alternative, shifting every
+  timestamp by the zone's offset, would change the data the export maps, so the time zone preset
+  doesn't do it.
+- **Chromium's ICU** puts a narrow no-break space (U+202F) before AM/PM in `en-US` times, so tests
+  match times with `\s`.
 - **PNG export** uses `takeScreenshot(true)`. Otherwise top-layer primitives, such as markers with
   `zOrder: 'top'`, are missing.
 - **Standalone build:** it assigns a frozen namespace once:
@@ -135,8 +147,10 @@ These were checked in the installed package, not recalled from memory.
    the others the close. So no `closeToLine` source is needed (it stays in the schema). Volume is
    a `volumeHistogram` derived source with optional up/down colors, so the bars follow the candle
    window and the colors are stored once per source.
-10. **Reset all** resets every option (chart, series, overlay scales, pane heights, volume colors)
-    but keeps the series, panes and price scale choices. Undo brings the rest back.
+10. **Reset all** resets every option (chart, formatter presets, series, overlay scales, pane
+    heights, volume colors) but keeps the series, panes, price scale choices, the data window,
+    markers, price lines and watermarks. Undo brings the rest back. The Markers & price lines and
+    Watermark sections hold items rather than options, so their section button is "Remove all".
 11. **Code panel:**
     - Codegen settings (data mode, sizing, semicolons, quotes) and the selected tab are app state,
       not part of the config: they stay out of undo and share links.
@@ -163,3 +177,37 @@ These were checked in the installed package, not recalled from memory.
 13. **Node runs `src/` directly**, including the registry: JSON is imported with
     `with { type: 'json' }`. The e2e tests use that to build projects and to apply random store
     edits (the fuzzed round trip) with the defaults the app read at runtime.
+14. **Data section:** the spec's interval (default `1h`), candles (50–1000, default 500), refresh
+    and "loaded at …", plus:
+    - "Pin window" sets `endTime` to the close time of the last loaded candle
+      (`openTime + interval − 1 ms`), so the window ends with that candle whether Binance compares
+      `endTime` with open or close times. Unpinned, the window follows the latest candles.
+    - The spec's fallback banner is a warning in the section when the bundled snapshot stands in.
+      A pinned window is cut from the snapshot at its end time.
+    - The intraday hint is a "Show times" link that sets `timeScale.timeVisible`.
+    - The section's reset goes back to `1h` × 500, unpinned. The symbol stays BTCUSDT.
+15. **Annotations editors** are lists, not tables (the panel is about 360 px wide). A row shows a
+    marker's or price line's summary and opens its editor in place.
+    - Markers take all six positions (the `atPrice*` ones start at the candle's close), a time in
+      UTC, shape, color, text and size. "Add" marks the last candle; "random markers" adds five
+      Buy/Sell arrows on candles that have none, buys under rising candles. A marker outside the
+      loaded window is flagged "off chart", and an unpinned window gets a "Pin the window" hint
+      (otherwise new candles push markers off the chart). The plugin's `zOrder` and `autoScale`
+      sit under the list.
+    - Price lines take a price (starting at the last value) and every `PriceLineOptions` option
+      except `id` and `hitTestTolerance`.
+    - Text watermarks: one per pane that has series, with alignment, visibility and any number of
+      lines (text, color, size, style, font, line height). No image watermark in v1.
+16. **Formatter presets** (item 7 in detail):
+    - Price: currency (any ISO 4217 code), compact (1.2K), number or percent, with 0–8 decimals.
+      Percent is `style: 'unit', unit: 'percent'`, so a value of 12.5 shows "12.5%"; Intl's
+      `style: 'percent'` would multiply it by 100.
+    - Time: a time zone (UTC by default, as the library does; the viewer's own; any IANA zone),
+      the crosshair label's date and time styles, and a 12-hour clock. One preset sets both
+      `localization.timeFormatter` and `timeScale.tickMarkFormatter`, so the axis and the crosshair
+      agree; tick labels keep the library's formats.
+    - The presets format for `localization.locale` when it's set, else for the viewer's locale.
+      The config keeps an explicitly set locale even when it equals the browser's (item 4).
+    - Left out of v1: the custom formatter textarea (and with it the "Run it?" confirmation),
+      `tickmarksPriceFormatter`, the percentage formatters and series-level custom `priceFormat`
+      functions.

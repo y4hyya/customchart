@@ -1,14 +1,23 @@
-import type { SeriesPartialOptionsMap } from 'lightweight-charts';
+import type {
+  SeriesMarkerPosition,
+  SeriesMarkerShape,
+  SeriesMarkersOptions,
+  SeriesPartialOptionsMap,
+} from 'lightweight-charts';
 import { temporal } from 'zundo';
 import { immer } from 'zustand/middleware/immer';
 import { createStore } from 'zustand/vanilla';
 
+import type { WatermarkConfig } from '../config/annotations.ts';
 import { configProblems } from '../config/constraints.ts';
 import type { RuntimeDefaults } from '../config/defaults.ts';
 import { normalizeConfig } from '../config/normalizeConfig.ts';
 import { deepClone, reuseEqual, setPath, unsetPath } from '../config/paths.ts';
 import { isOverlayScaleId, overlayScaleIds } from '../config/scales.ts';
 import type {
+  BinanceSourceConfig,
+  MarkerConfig,
+  PriceLineConfig,
   SeriesConfig,
   SeriesOptionsPatch,
   SeriesType,
@@ -26,6 +35,23 @@ export type VolumePlacement = 'overlay' | 'pane';
 
 /** The volume overlay sits in the bottom fifth of the pane, under the price. */
 export const VOLUME_OVERLAY_MARGINS = { top: 0.8, bottom: 0 };
+
+/** The candle window of a Binance source. `endTime: undefined` follows the latest candles. */
+export type DataWindowPatch = Partial<Pick<BinanceSourceConfig, 'interval' | 'limit' | 'endTime'>>;
+
+/** The editable fields of a marker. A price position needs `price`. */
+export interface MarkerFields {
+  time: number;
+  position: SeriesMarkerPosition;
+  shape: SeriesMarkerShape;
+  color: string;
+  text?: string;
+  size?: number;
+  price?: number;
+}
+
+/** A new price line: its price and any options. */
+export type PriceLineFields = Omit<PriceLineConfig, 'id'>;
 
 export interface StudioState {
   /** Only non-default values. Replace it through the actions below, never by mutation. */
@@ -64,6 +90,33 @@ export interface StudioState {
     value: string | undefined,
   ) => void;
 
+  setDataWindow: (sourceId: string, patch: DataWindowPatch) => void;
+
+  /** Adds markers to a series and returns their ids. */
+  addMarkers: (seriesId: string, markers: readonly MarkerFields[]) => string[];
+  updateMarker: (seriesId: string, markerId: string, patch: Partial<MarkerFields>) => void;
+  removeMarker: (seriesId: string, markerId: string) => void;
+  clearMarkers: (seriesId: string) => void;
+  /** Options of the series' markers plugin; `undefined` resets one. */
+  setMarkersOption: <K extends keyof SeriesMarkersOptions>(
+    seriesId: string,
+    key: K,
+    value: SeriesMarkersOptions[K] | undefined,
+  ) => void;
+
+  addPriceLine: (seriesId: string, line: PriceLineFields) => string;
+  /** Sets one option of a price line; `undefined` resets it. */
+  setPriceLineOption: (seriesId: string, lineId: string, key: string, value: unknown) => void;
+  removePriceLine: (seriesId: string, lineId: string) => void;
+
+  /** Removes every marker, markers option and price line, in one undo step. */
+  clearAnnotations: () => void;
+
+  /** Replaces a pane's text watermark; `undefined` removes it. */
+  setWatermark: (paneId: string, watermark: WatermarkConfig | undefined) => void;
+  /** Removes every pane's text watermark, in one undo step. */
+  clearWatermarks: () => void;
+
   /** Replaces the whole config (fixtures, imports, share links). */
   loadConfig: (config: StudioConfig) => void;
 }
@@ -76,6 +129,15 @@ export function uniqueId(base: string, taken: Iterable<string>): string {
   if (!used.has(base)) return base;
   for (let index = 2; ; index += 1) {
     const id = `${base}-${String(index)}`;
+    if (!used.has(id)) return id;
+  }
+}
+
+/** `prefix1`, `prefix2`… the first that isn't taken. */
+export function nextId(prefix: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  for (let index = 1; ; index += 1) {
+    const id = `${prefix}${String(index)}`;
     if (!used.has(id)) return id;
   }
 }
@@ -361,6 +423,117 @@ export function createStudioStore(defaults: RuntimeDefaults, initial: StudioConf
               if (source?.kind !== 'derived') return;
               // The normalizer drops undefined colors.
               source[key] = value;
+            });
+          },
+
+          setDataWindow(sourceId, patch) {
+            update((draft) => {
+              const source = draft.dataSources[sourceId];
+              if (source?.kind !== 'binance') return;
+              // The normalizer drops an undefined end time (follow the latest candles).
+              Object.assign(source, patch);
+            });
+          },
+
+          addMarkers(seriesId, markers) {
+            const ids: string[] = [];
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (!series) return;
+              for (const fields of markers) {
+                const id = nextId(
+                  'm',
+                  series.markers.map((marker) => marker.id),
+                );
+                series.markers.push({ ...fields, id } as MarkerConfig);
+                ids.push(id);
+              }
+            });
+            return ids;
+          },
+          updateMarker(seriesId, markerId, patch) {
+            update((draft) => {
+              const marker = findSeries(draft, seriesId)?.markers.find(
+                (item) => item.id === markerId,
+              );
+              if (marker) Object.assign(marker, patch);
+            });
+          },
+          removeMarker(seriesId, markerId) {
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (series) series.markers = series.markers.filter((item) => item.id !== markerId);
+            });
+          },
+          clearMarkers(seriesId) {
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (series) series.markers = [];
+            });
+          },
+          setMarkersOption(seriesId, key, value) {
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (!series) return;
+              // The normalizer drops undefined and default values.
+              series.markersOptions = { ...series.markersOptions, [key]: value };
+            });
+          },
+
+          addPriceLine(seriesId, line) {
+            let id = '';
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (!series) return;
+              id = nextId(
+                'line',
+                series.priceLines.map((item) => item.id),
+              );
+              series.priceLines.push({ ...line, id });
+            });
+            return id;
+          },
+          setPriceLineOption(seriesId, lineId, key, value) {
+            update((draft) => {
+              const line = findSeries(draft, seriesId)?.priceLines.find(
+                (item) => item.id === lineId,
+              );
+              // The normalizer drops undefined and default values; the price always stays.
+              if (line && !(key === 'price' && value === undefined)) {
+                (line as Record<string, unknown>)[key] = value;
+              }
+            });
+          },
+          removePriceLine(seriesId, lineId) {
+            update((draft) => {
+              const series = findSeries(draft, seriesId);
+              if (series) {
+                series.priceLines = series.priceLines.filter((item) => item.id !== lineId);
+              }
+            });
+          },
+
+          clearAnnotations() {
+            update((draft) => {
+              for (const series of draft.series) {
+                series.markers = [];
+                delete series.markersOptions;
+                series.priceLines = [];
+              }
+            });
+          },
+
+          setWatermark(paneId, watermark) {
+            update((draft) => {
+              const pane = draft.panes.find((item) => item.id === paneId);
+              if (!pane) return;
+              if (watermark === undefined) delete pane.watermark;
+              else pane.watermark = watermark;
+            });
+          },
+          clearWatermarks() {
+            update((draft) => {
+              for (const pane of draft.panes) delete pane.watermark;
             });
           },
 

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": {
+    "localization": {
+      "locale": "en-US",
+      "priceFormatter": { "preset": "currency", "currency": "USD", "decimals": 0 },
+      "timeFormatter": {
+        "timeZone": "America/New_York",
+        "dateStyle": "medium",
+        "timeStyle": "short",
+        "hour12": true
+      }
+    },
+    "timeScale": { "timeVisible": true }
+  },
+  "panes": [
+    {
+      "id": "main",
+      "watermark": {
+        "lines": [
+          {
+            "text": "BTCUSDT",
+            "color": "rgba(120, 123, 134, 0.25)",
+            "fontSize": 64,
+            "fontStyle": "bold"
+          },
+          { "text": "1H", "fontSize": 24 }
+        ]
+      }
+    },
+    {
+      "id": "pane",
+      "watermark": {
+        "horzAlign": "left",
+        "vertAlign": "top",
+        "lines": [{ "text": "Close", "color": "rgba(41, 98, 255, 0.3)", "fontSize": 24 }]
+      }
+    }
+  ],
+  "series": [
+    {
+      "id": "candlestick",
+      "type": "Candlestick",
+      "paneId": "main",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [
+        {
+          "id": "m1",
+          "time": 1796130000,
+          "position": "aboveBar",
+          "shape": "arrowDown",
+          "color": "#ef5350",
+          "text": "Sell"
+        },
+        {
+          "id": "m2",
+          "time": 1796202000,
+          "position": "belowBar",
+          "shape": "arrowUp",
+          "color": "#26a69a",
+          "text": "Buy",
+          "size": 2
+        },
+        {
+          "id": "m3",
+          "time": 1796346000,
+          "position": "atPriceTop",
+          "shape": "circle",
+          "color": "#2962FF",
+          "price": 53637.54
+        },
+        {
+          "id": "m4",
+          "time": 1796418000,
+          "position": "inBar",
+          "shape": "square",
+          "color": "#f7a600"
+        }
+      ],
+      "markersOptions": { "zOrder": "top" },
+      "priceLines": [
+        {
+          "id": "line1",
+          "price": 60000,
+          "color": "#2962FF",
+          "lineStyle": 1,
+          "title": "Target"
+        },
+        { "id": "line2", "price": 45000, "lineWidth": 2, "axisLabelVisible": false }
+      ]
+    },
+    {
+      "id": "line",
+      "type": "Line",
+      "paneId": "pane",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [
+        {
+          "id": "m1",
+          "time": 1796346000,
+          "position": "aboveBar",
+          "shape": "circle",
+          "color": "#2962FF",
+          "text": "Low"
+        }
+      ],
+      "markersOptions": { "autoScale": false },
+      "priceLines": []
+    }
+  ],
+  "dataSources": {
+    "btcusdt": {
+      "kind": "binance",
+      "symbol": "BTCUSDT",
+      "interval": "1h",
+      "limit": 300,
+      "endTime": 1796508000000
+    }
+  }
+}
