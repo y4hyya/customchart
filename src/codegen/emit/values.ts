@@ -41,7 +41,10 @@ export function quoteString(value: string, preferred: "'" | '"'): string {
     .replaceAll(quote, `\\${quote}`)
     .replaceAll('\n', '\\n')
     .replaceAll('\r', '\\r')
-    .replaceAll('\t', '\\t');
+    .replaceAll('\t', '\\t')
+    // Text from a share link could otherwise close the HTML export's <script> element
+    // (`</script>`) or confuse its end (`<!--`).
+    .replace(/<(?=[/!])/g, '\\x3C');
   return `${quote}${escaped}${quote}`;
 }
 

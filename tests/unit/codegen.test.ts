@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+
 import type { UTCTimestamp } from 'lightweight-charts';
 import * as prettier from 'prettier';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +11,7 @@ import {
   type CodegenTarget,
   type GenerateOptions,
 } from '../../src/codegen/index.ts';
+import { quoteString } from '../../src/codegen/emit/values.ts';
 import type { CodeLine } from '../../src/codegen/lines.ts';
 import { DEFAULT_CODEGEN_SETTINGS, type CodegenSettings } from '../../src/codegen/settings.ts';
 import { isPlainObject } from '../../src/config/paths.ts';
@@ -146,6 +149,23 @@ describe('Vanilla HTML', () => {
 
   it('preserves color strings exactly as written', () => {
     expect(code(fixture('dark'), 'html')).toContain("color: 'rgba(42, 46, 57, 0.6)'");
+  });
+
+  it("keeps any text inside its script element, so a string can't close it", () => {
+    const hostile = '</script><script>alert(1)</script><!--';
+    const config = structuredClone(fixture('annotations'));
+    const marker = config.series[0]?.markers[0];
+    const line = config.series[0]?.priceLines[0];
+    if (!marker || !line) throw new Error('the fixture has a marker and a price line');
+    marker.text = hostile;
+    line.title = hostile;
+    const html = code(config, 'html');
+    const closings = (text: string) => text.match(/<\/script/gi)?.length ?? 0;
+    expect(closings(html)).toBe(closings(code(fixture('annotations'), 'html')));
+    expect(html).not.toContain('<!--');
+    const literal = quoteString(hostile, "'");
+    expect(literal).toBe("'\\x3C/script><script>alert(1)\\x3C/script>\\x3C!--'");
+    expect(runInNewContext(literal)).toBe(hostile);
   });
 
   it('pins the CDN build to the library version', () => {
