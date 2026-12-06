@@ -1,36 +1,36 @@
 import { ChevronRight, RotateCcw, Search, X } from 'lucide-react';
 import { Accordion } from 'radix-ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { getPath } from '../../config/paths.ts';
-import type { ChartOptionsPatch } from '../../config/types.ts';
-import {
-  CHART_OPTIONS,
-  matchesSearch,
-  optionsBySection,
-  type OptionMeta,
-  type SectionOptions,
-} from '../../registry/index.ts';
-import { OptionControl } from '../../ui/controls/OptionControl.tsx';
+import { optionsBySection, SECTIONS, type SectionOptions } from '../../registry/index.ts';
 import { useServices, useStudio } from '../../state/context.tsx';
+import { OptionControl } from '../../ui/controls/OptionControl.tsx';
+import {
+  chartModifiedCount,
+  isFiltering,
+  seriesModifiedCount,
+  seriesSectionMatches,
+  visibleChartOptions,
+} from './optionFilter.ts';
+import { SeriesSection } from './SeriesSection.tsx';
 
-function isModified(chart: ChartOptionsPatch, option: OptionMeta): boolean {
-  return getPath(chart, option.path) !== undefined;
-}
+const SERIES_TITLE = SECTIONS[0].title;
 
 export function ControlsPanel() {
   const { studio } = useServices();
-  const chart = useStudio((state) => state.config.chart);
+  const config = useStudio((state) => state.config);
   const [query, setQuery] = useState('');
   const [modifiedOnly, setModifiedOnly] = useState(false);
-  const [open, setOpen] = useState<string[]>(['layout']);
+  const [open, setOpen] = useState<string[]>(['series', 'layout']);
 
-  const visible = CHART_OPTIONS.filter(
-    (option) => matchesSearch(option, query) && (!modifiedOnly || isModified(chart, option)),
-  );
-  const sections = optionsBySection(visible);
-  const filtering = query.trim() !== '' || modifiedOnly;
-  const modifiedCount = CHART_OPTIONS.filter((option) => isModified(chart, option)).length;
+  const filter = { query, modifiedOnly };
+  const filtering = isFiltering(filter);
+  const sections = optionsBySection(visibleChartOptions(config.chart, filter));
+  const showSeries = seriesSectionMatches(config, filter);
+  const seriesModified = seriesModifiedCount(config);
+  const modifiedCount = chartModifiedCount(config.chart) + seriesModified;
+  const allOpen = [...(showSeries ? ['series'] : []), ...sections.map((section) => section.id)];
 
   return (
     <aside
@@ -79,7 +79,7 @@ export function ControlsPanel() {
             type="button"
             disabled={modifiedCount === 0}
             onClick={() => {
-              studio.getState().resetAllChartOptions();
+              studio.getState().resetAll();
             }}
             className="flex items-center gap-1 rounded px-1.5 py-0.5 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:opacity-40 disabled:hover:bg-transparent"
           >
@@ -91,16 +91,28 @@ export function ControlsPanel() {
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <Accordion.Root
           type="multiple"
-          value={filtering ? sections.map((section) => section.id) : open}
+          value={filtering ? allOpen : open}
           onValueChange={(value) => {
             if (!filtering) setOpen(value);
           }}
         >
+          {showSeries && (
+            <Section
+              id="series"
+              title={SERIES_TITLE}
+              modified={seriesModified}
+              onReset={() => {
+                studio.getState().resetSeriesAndPanes();
+              }}
+            >
+              <SeriesSection filter={filter} />
+            </Section>
+          )}
           {sections.map((section) => (
-            <Section key={section.id} section={section} chart={chart} />
+            <ChartSection key={section.id} section={section} />
           ))}
         </Accordion.Root>
-        {sections.length === 0 && (
+        {!showSeries && sections.length === 0 && (
           <p className="px-1 py-6 text-center text-[13px] text-app-muted">
             {modifiedOnly && !query ? 'Nothing is modified yet.' : 'No options match your search.'}
           </p>
@@ -110,53 +122,71 @@ export function ControlsPanel() {
   );
 }
 
-function Section({ section, chart }: { section: SectionOptions; chart: ChartOptionsPatch }) {
+function ChartSection({ section }: { section: SectionOptions }) {
   const { studio } = useServices();
-  const modified = section.options.filter((option) => isModified(chart, option));
+  const chart = useStudio((state) => state.config.chart);
+  const modified = section.options.filter((option) => getPath(chart, option.path) !== undefined);
   return (
-    <Accordion.Item value={section.id} className="border-b border-app-border last:border-b-0">
+    <Section
+      id={section.id}
+      title={section.title}
+      modified={modified.length}
+      onReset={() => {
+        studio.getState().resetChartOptions(modified.map((option) => option.path));
+      }}
+    >
+      {section.options.map((option, index) => {
+        const previous = section.options[index - 1];
+        const startsGroup = option.group !== undefined && option.group !== previous?.group;
+        return (
+          <div key={option.path}>
+            {startsGroup && (
+              <h3 className="pt-2 pb-0.5 pl-3 text-[11px] font-medium tracking-wide text-app-muted uppercase">
+                {option.group}
+              </h3>
+            )}
+            <OptionControl meta={option} />
+          </div>
+        );
+      })}
+    </Section>
+  );
+}
+
+function Section(props: {
+  id: string;
+  title: string;
+  modified: number;
+  onReset: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Accordion.Item value={props.id} className="border-b border-app-border last:border-b-0">
       <Accordion.Header className="flex items-center gap-1">
         <Accordion.Trigger className="group flex h-10 flex-1 items-center gap-1.5 text-left text-[13px] font-semibold">
           <ChevronRight
             className="size-3.5 text-app-muted transition-transform group-data-[state=open]:rotate-90"
             aria-hidden
           />
-          {section.title}
-          {modified.length > 0 && (
+          {props.title}
+          {props.modified > 0 && (
             <span className="rounded-full bg-app-accent/15 px-1.5 text-[10.5px] font-medium text-app-accent">
-              {modified.length}
+              {props.modified}
             </span>
           )}
         </Accordion.Trigger>
-        {modified.length > 0 && (
+        {props.modified > 0 && (
           <button
             type="button"
-            onClick={() => {
-              studio.getState().resetChartOptions(modified.map((option) => option.path));
-            }}
-            aria-label={`Reset ${section.title}`}
+            onClick={props.onReset}
+            aria-label={`Reset ${props.title}`}
             className="rounded px-1.5 py-0.5 text-[11.5px] text-app-muted hover:bg-app-subtle hover:text-app-text"
           >
             Reset
           </button>
         )}
       </Accordion.Header>
-      <Accordion.Content className="pb-2">
-        {section.options.map((option, index) => {
-          const previous = section.options[index - 1];
-          const startsGroup = option.group !== undefined && option.group !== previous?.group;
-          return (
-            <div key={option.path}>
-              {startsGroup && (
-                <h3 className="pt-2 pb-0.5 pl-3 text-[11px] font-medium tracking-wide text-app-muted uppercase">
-                  {option.group}
-                </h3>
-              )}
-              <OptionControl meta={option} />
-            </div>
-          );
-        })}
-      </Accordion.Content>
+      <Accordion.Content className="pb-2">{props.children}</Accordion.Content>
     </Accordion.Item>
   );
 }

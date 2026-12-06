@@ -101,3 +101,45 @@ export function leafPaths(source: unknown, prefix = ''): string[] {
   }
   return paths;
 }
+
+/** `base` with `patch` merged in, as a fresh object. Nested plain objects merge; the rest replaces. */
+export function mergeOptions<T>(base: T, patch: unknown): T {
+  if (!isPlainObject(base) || !isPlainObject(patch)) return deepClone(base);
+  const result = deepClone(base) as PlainObject;
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) continue;
+    const current = result[key];
+    result[key] =
+      isPlainObject(current) && isPlainObject(value)
+        ? mergeOptions(current, value)
+        : deepClone(value);
+  }
+  return result as T;
+}
+
+/**
+ * `next`, reusing every part of `previous` that is deep-equal to it, so unchanged parts keep their
+ * identity and consumers can compare by reference. Array items with an `id` are matched by id.
+ */
+export function reuseEqual<T>(previous: unknown, next: T): T {
+  if (deepEqual(previous, next)) return previous as T;
+  if (Array.isArray(previous) && Array.isArray(next)) {
+    const byId = new Map<unknown, unknown>();
+    for (const item of previous as unknown[]) {
+      if (isPlainObject(item) && typeof item.id === 'string') byId.set(item.id, item);
+    }
+    return (next as unknown[]).map((item, index) => {
+      const match =
+        isPlainObject(item) && typeof item.id === 'string'
+          ? byId.get(item.id)
+          : (previous as unknown[])[index];
+      return reuseEqual(match, item);
+    }) as T;
+  }
+  if (isPlainObject(previous) && isPlainObject(next)) {
+    const result: PlainObject = {};
+    for (const [key, value] of Object.entries(next)) result[key] = reuseEqual(previous[key], value);
+    return result as T;
+  }
+  return next;
+}

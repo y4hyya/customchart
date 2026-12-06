@@ -1,10 +1,23 @@
 import { version } from 'lightweight-charts';
 import { describe, expect, it } from 'vitest';
 
+import { SERIES_TYPES } from '../../src/config/types.ts';
 import { CURATED_CHART_OPTIONS, EXCLUDED_CHART_OPTIONS } from '../../src/registry/curated.ts';
 import { isEnumRef } from '../../src/registry/enums.ts';
-import type { ExtractedType } from '../../src/registry/extracted.ts';
-import { CHART_OPTIONS, GENERATED, matchesSearch } from '../../src/registry/index.ts';
+import type { ExtractedOption, ExtractedType } from '../../src/registry/extracted.ts';
+import {
+  CHART_OPTIONS,
+  GENERATED,
+  matchesSearch,
+  OVERLAY_SCALE_OPTIONS,
+  SERIES_OPTIONS,
+  seriesOptionsFor,
+} from '../../src/registry/index.ts';
+import {
+  CURATED_OVERLAY_SCALE_OPTIONS,
+  CURATED_SERIES_OPTIONS,
+  EXCLUDED_SERIES_OPTIONS,
+} from '../../src/registry/series.ts';
 import type { ControlSpec } from '../../src/registry/types.ts';
 
 const extracted = new Map(GENERATED.chart.map((option) => [option.path, option]));
@@ -18,7 +31,22 @@ const FITS: Record<ControlSpec['kind'], ExtractedType['kind'][]> = {
   enum: ['enum'],
   select: ['literal'],
   background: ['union'],
+  priceFormat: ['union'],
 };
+
+function expectFit(control: ControlSpec, type: ExtractedType | undefined, label: string): void {
+  expect(FITS[control.kind], label).toContain(type?.kind);
+  if (control.kind === 'enum') {
+    expect(type, label).toEqual({ kind: 'enum', name: control.enum });
+  }
+  if (control.kind === 'select' && type?.kind === 'literal') {
+    expect([...control.options].sort(), label).toEqual([...type.values].sort());
+  }
+}
+
+function byPath(options: readonly ExtractedOption[]) {
+  return new Map(options.map((option) => [option.path, option]));
+}
 
 describe('option registry', () => {
   it('was generated from the installed library (run `npm run extract-options` after upgrades)', () => {
@@ -53,14 +81,7 @@ describe('option registry', () => {
 
   it('gives each option a control that fits its type', () => {
     for (const option of CURATED_CHART_OPTIONS) {
-      const type = extracted.get(option.path)?.type;
-      expect(FITS[option.control.kind], option.path).toContain(type?.kind);
-      if (option.control.kind === 'enum') {
-        expect(type, option.path).toEqual({ kind: 'enum', name: option.control.enum });
-      }
-      if (option.control.kind === 'select' && type?.kind === 'literal') {
-        expect([...option.control.options].sort(), option.path).toEqual([...type.values].sort());
-      }
+      expectFit(option.control, extracted.get(option.path)?.type, option.path);
     }
   });
 
@@ -108,6 +129,87 @@ describe('option registry', () => {
     );
     expect(rightMargins.map((option) => option.path)).not.toContain(
       'leftPriceScale.scaleMargins.top',
+    );
+  });
+});
+
+describe('series option registry', () => {
+  it.each(SERIES_TYPES)('covers every %s option in the typings, or says why not', (type) => {
+    const curated = CURATED_SERIES_OPTIONS.filter((option) => option.types.includes(type));
+    const extractedPaths = byPath(GENERATED.series[type]);
+    // Curated options must exist for every type they claim.
+    expect(
+      curated.map((option) => option.path).filter((path) => !extractedPaths.has(path)),
+    ).toEqual([]);
+    const covered = new Set([
+      ...curated.map((option) => option.path),
+      ...Object.keys(EXCLUDED_SERIES_OPTIONS),
+    ]);
+    const uncovered = GENERATED.series[type]
+      .filter((option) => !option.deprecated)
+      .map((option) => option.path)
+      .filter((path) => !covered.has(path));
+    // New library options show up here. Curate them in src/registry/series.ts.
+    expect(uncovered).toEqual([]);
+  });
+
+  it('excludes only options that exist', () => {
+    const all = new Set(Object.values(GENERATED.series).flatMap((list) => list.map((o) => o.path)));
+    expect(Object.keys(EXCLUDED_SERIES_OPTIONS).filter((path) => !all.has(path))).toEqual([]);
+  });
+
+  it('lists each option once per series type', () => {
+    for (const type of SERIES_TYPES) {
+      const paths = seriesOptionsFor(type).map((option) => option.path);
+      expect(
+        paths.filter((path, index) => paths.indexOf(path) !== index),
+        type,
+      ).toEqual([]);
+    }
+  });
+
+  it('gives each option a control that fits its type, for every series type', () => {
+    for (const option of CURATED_SERIES_OPTIONS) {
+      for (const type of option.types) {
+        const extractedType = byPath(GENERATED.series[type]).get(option.path)?.type;
+        expectFit(option.control, extractedType, `${type}.${option.path}`);
+      }
+    }
+  });
+
+  it('links series options to the interface that declares them', () => {
+    const wick = SERIES_OPTIONS.find((option) => option.path === 'wickUpColor');
+    expect(wick?.docsUrl).toBe(
+      'https://tradingview.github.io/lightweight-charts/docs/api/interfaces/CandlestickStyleOptions#wickupcolor',
+    );
+    const title = SERIES_OPTIONS.find((option) => option.path === 'title');
+    expect(title?.docsUrl).toContain('/SeriesOptionsCommon#title');
+  });
+
+  it('marks series options whose default is undefined', () => {
+    const recreate = SERIES_OPTIONS.filter((option) => option.recreate).map((o) => o.path);
+    expect(recreate).toEqual(
+      expect.arrayContaining(['pointMarkersRadius', 'conflationThresholdFactor']),
+    );
+    expect(recreate).not.toContain('color');
+  });
+
+  it('describes the overlay scale options from PriceScaleOptions', () => {
+    const extractedScale = byPath(GENERATED.priceScale);
+    for (const option of CURATED_OVERLAY_SCALE_OPTIONS) {
+      expectFit(option.control, extractedScale.get(option.path)?.type, option.path);
+    }
+    expect(OVERLAY_SCALE_OPTIONS.map((option) => option.docsUrl)).toContain(
+      'https://tradingview.github.io/lightweight-charts/docs/api/interfaces/PriceScaleOptions#mode',
+    );
+  });
+
+  it('finds series options by the series type', () => {
+    const candles = seriesOptionsFor('Candlestick').filter((option) =>
+      matchesSearch(option, 'candlestick wick', 'Candlestick Candlestick'),
+    );
+    expect(candles.map((option) => option.path)).toEqual(
+      expect.arrayContaining(['wickVisible', 'wickUpColor', 'wickDownColor']),
     );
   });
 });

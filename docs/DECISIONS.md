@@ -59,6 +59,27 @@ These were checked in the installed package, not recalled from memory.
   - A new series without a `priceScaleId` goes to the only visible default scale, else to
     `defaultVisiblePriceScaleId`. Existing series don't move when those options change, so the
     preview rebuilds.
+  - `chart.priceScale('left' | 'right', paneIndex).applyOptions()` writes into the chart-wide
+    `leftPriceScale`/`rightPriceScale` options, which every pane shares. So left and right are
+    configured chart-wide, and per-pane settings exist only for overlay scales.
+  - An overlay scale starts from the chart's `overlayPriceScales` (hidden and auto-scaled by
+    default) when its first series is added, and a later chart-level `overlayPriceScales` change
+    is pushed into every overlay scale of every pane. The preview applies the pane's overlay
+    settings again after both. `priceScale(id)` throws for an overlay id no series uses.
+  - When a scale loses its last series, the library turns `autoScale` back on, while a fresh
+    chart keeps `autoScale: false`. With auto-scale off, the preview rebuilds instead of moving
+    series.
+- **Series quirks:**
+  - Only at creation: `priceFormat.minMove` without `precision` derives the precision, and a
+    Candlestick's `borderColor`/`wickColor` overwrite its up/down border and wick colors.
+    `applyOptions` does neither. The preview rebuilds the series for `priceFormat` changes, and
+    the UI leaves `borderColor`/`wickColor` out (the up/down colors cover them).
+  - `series.applyOptions({ priceScaleId })` moves the series to that scale in place.
+  - `series.data()` returns items rebuilt for the series type, so extra fields (a candle's
+    `volume`) are dropped. The round-trip snapshot compares what the library keeps.
+  - Removing or moving a pane's last series removes the pane (unless it preserves empty panes),
+    and `addSeries(…, paneIndex)` past the end creates one new pane. The config never holds empty
+    panes, so pane indices stay contiguous.
 - **Docs anchors are lowercase:** `…/docs/api/interfaces/LayoutOptions#attributionlogo`.
 - **Binance:** both hosts answer with `Access-Control-Allow-Origin: *`, including for `Origin: null`,
   so a double-clicked `file://` export works. `api.binance.com` is geo-blocked in some regions
@@ -94,3 +115,12 @@ These were checked in the installed package, not recalled from memory.
    - Hover↔line sync is done in M4. The Cmd+K palette comes after launch.
 7. **Formatter presets** use `Intl.NumberFormat` / `Intl.DateTimeFormat` options (including an IANA
    time zone) instead of date pattern strings. No date library.
+8. **Panes exist through their series.** A pane is added by moving a series to "New pane" or by
+   adding volume in its own pane, and it goes away with its last series, as in the library. There
+   is no button that adds an empty pane.
+9. **Series data:** the series type decides how candles are mapped: OHLC types get the candles,
+   the others the close. So no `closeToLine` source is needed (it stays in the schema). Volume is
+   a `volumeHistogram` derived source with optional up/down colors, so the bars follow the candle
+   window and the colors are stored once per source.
+10. **Reset all** resets every option (chart, series, overlay scales, pane heights, volume colors)
+    but keeps the series, panes and price scale choices. Undo brings the rest back.

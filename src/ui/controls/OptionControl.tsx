@@ -4,9 +4,11 @@ import { Tooltip } from 'radix-ui';
 import { memo, useId, type ReactNode } from 'react';
 
 import { getPath, isPlainObject, leafPaths, type PlainObject } from '../../config/paths.ts';
+import type { StudioConfig } from '../../config/types.ts';
 import { enumMemberName, enumMembers } from '../../registry/enums.ts';
 import type { OptionMeta } from '../../registry/types.ts';
 import { useServices, useStudio } from '../../state/context.tsx';
+import { CHART_SCOPE, scopeDefaults, storedOptions, type OptionScope } from '../../state/scopes.ts';
 import { isValidColor } from './color.ts';
 import { ColorControl } from './ColorControl.tsx';
 import { NumberControl } from './NumberControl.tsx';
@@ -25,32 +27,73 @@ const PALETTE = [
   '#f7a600',
 ];
 
-/** Colors already used in the chart, then a small palette. */
-function chartSwatches(chart: unknown): string[] {
-  const used = leafPaths(chart)
-    .filter((path) => /color$/i.test(path))
-    .map((path) => getPath(chart, path))
+function colorsIn(options: unknown): string[] {
+  return leafPaths(options)
+    .filter((path) => /color\d?$/i.test(path))
+    .map((path) => getPath(options, path))
     .filter((value): value is string => typeof value === 'string' && isValidColor(value));
+}
+
+/** Colors already used in the chart and its series, then a small palette. */
+export function configSwatches(config: StudioConfig): string[] {
+  const used = [
+    ...colorsIn(config.chart),
+    ...config.series.flatMap((series) => colorsIn(series.options)),
+    ...Object.values(config.dataSources).flatMap((source) => colorsIn(source)),
+  ];
   return [...new Set([...used, ...PALETTE])].slice(0, 16);
 }
 
-/** One chart option: modified dot, label with description tooltip, docs link, control, reset. */
-export const OptionControl = memo(function OptionControl({ meta }: { meta: OptionMeta }) {
+/** The full path of an option, e.g. `series.candles.upColor`, for `data-option-path`. */
+export function scopedPath(scope: OptionScope, path: string): string {
+  switch (scope.kind) {
+    case 'chart':
+      return path;
+    case 'series':
+      return `series.${scope.seriesId}.${path}`;
+    case 'priceScale':
+      return `panes.${scope.paneId}.priceScales.${scope.scaleId}.${path}`;
+  }
+}
+
+interface OptionControlProps {
+  meta: OptionMeta;
+  /** Where the option lives. Pass a stable object; the chart by default. */
+  scope?: OptionScope;
+}
+
+/** One option: modified dot, label with description tooltip, docs link, control, reset. */
+export const OptionControl = memo(function OptionControl({
+  meta,
+  scope = CHART_SCOPE,
+}: OptionControlProps) {
   if (meta.control.kind === 'background') return <BackgroundOption meta={meta} />;
-  return <SimpleOption meta={meta} />;
+  if (meta.control.kind === 'priceFormat') return <PriceFormatOption meta={meta} scope={scope} />;
+  return <SimpleOption meta={meta} scope={scope} />;
 });
 
-function SimpleOption({ meta }: { meta: OptionMeta }) {
-  const { defaults, studio } = useServices();
-  const value = useStudio((state) => getPath(state.config.chart, meta.path));
-  const defaultValue = getPath(defaults.chart, meta.path);
+/** The stored value at a path of a scope, and what it falls back to. */
+function useScopedValue(scope: OptionScope, path: string) {
+  const { defaults } = useServices();
+  const value = useStudio((state) => getPath(storedOptions(state.config, scope), path));
+  const defaultValue = useStudio((state) =>
+    getPath(scopeDefaults(defaults, state.config, scope), path),
+  );
+  return { value, defaultValue };
+}
+
+function SimpleOption({ meta, scope }: { meta: OptionMeta; scope: OptionScope }) {
+  const { studio } = useServices();
+  const { value, defaultValue } = useScopedValue(scope, meta.path);
   const id = useId();
   const describedBy = `${id}-description`;
   const current = value ?? defaultValue;
+  // An empty or missing default means the library picks a color (the series color, mostly).
+  const auto = defaultValue === undefined || defaultValue === '';
   const set = (next: unknown) => {
-    const { setChartOption, resetChartOption } = studio.getState();
-    if (next === undefined) resetChartOption(meta.path);
-    else setChartOption(meta.path, next);
+    const { setOption, resetOption } = studio.getState();
+    if (next === undefined) resetOption(scope, meta.path);
+    else setOption(scope, meta.path, next);
   };
 
   let control: ReactNode;
@@ -61,9 +104,9 @@ function SimpleOption({ meta }: { meta: OptionMeta }) {
         <ColorControl
           id={id}
           label={meta.label}
-          value={typeof current === 'string' ? current : undefined}
-          placeholder={defaultValue === undefined ? 'auto' : undefined}
-          swatches={() => chartSwatches(studio.getState().config.chart)}
+          value={typeof current === 'string' && current !== '' ? current : undefined}
+          placeholder={auto ? 'auto' : undefined}
+          swatches={() => configSwatches(studio.getState().config)}
           onChange={set}
           describedBy={describedBy}
         />
@@ -128,18 +171,20 @@ function SimpleOption({ meta }: { meta: OptionMeta }) {
       );
       break;
     case 'background':
+    case 'priceFormat':
       return null;
   }
 
   return (
     <OptionRow
       meta={meta}
+      path={scopedPath(scope, meta.path)}
       labelFor={id}
       describedBy={describedBy}
       modified={value !== undefined}
       defaultText={formatDefault(meta, defaultValue)}
       onReset={() => {
-        studio.getState().resetChartOption(meta.path);
+        studio.getState().resetOption(scope, meta.path);
       }}
     >
       {control}
@@ -196,6 +241,7 @@ function BackgroundOption({ meta }: { meta: OptionMeta }) {
   return (
     <OptionRow
       meta={meta}
+      path={meta.path}
       modified={stored !== undefined}
       defaultText="solid, '#FFFFFF'"
       onReset={() => {
@@ -243,30 +289,144 @@ function BackgroundColor(props: {
   const { studio } = useServices();
   const id = useId();
   return (
+    <SubRow id={id} label={props.label} modified={props.modified}>
+      <ColorControl
+        id={id}
+        label={`Background ${props.label.toLowerCase()}`}
+        value={props.value}
+        swatches={() => configSwatches(studio.getState().config)}
+        onChange={props.onChange}
+      />
+    </SubRow>
+  );
+}
+
+const PRICE_FORMAT_TYPES = ['price', 'volume', 'percent'] as const;
+
+/** A series' `priceFormat`: the type, then precision and minimum move below it. */
+function PriceFormatOption({ meta, scope }: { meta: OptionMeta; scope: OptionScope }) {
+  const { studio } = useServices();
+  const { value, defaultValue } = useScopedValue(scope, meta.path);
+  const stored = isPlainObject(value) ? value : {};
+  const current = { ...(isPlainObject(defaultValue) ? defaultValue : {}), ...stored };
+  const id = useId();
+  const precisionId = useId();
+  const minMoveId = useId();
+  const set = (key: string, next: unknown) => {
+    const { setOption, resetOption } = studio.getState();
+    if (next === undefined) resetOption(scope, `${meta.path}.${key}`);
+    else setOption(scope, `${meta.path}.${key}`, next);
+  };
+  const numberOf = (key: string) => (typeof current[key] === 'number' ? current[key] : undefined);
+
+  return (
+    <OptionRow
+      meta={meta}
+      path={scopedPath(scope, meta.path)}
+      labelFor={id}
+      modified={value !== undefined}
+      defaultText={formatDefault(meta, defaultValue)}
+      onReset={() => {
+        studio.getState().resetOption(scope, meta.path);
+      }}
+      below={[
+        <SubRow
+          key="precision"
+          id={precisionId}
+          label="Precision"
+          modified={stored.precision !== undefined}
+        >
+          <NumberControl
+            id={precisionId}
+            label="Precision"
+            value={numberOf('precision')}
+            min={0}
+            max={10}
+            step={1}
+            onChange={(next) => {
+              set('precision', next);
+            }}
+          />
+        </SubRow>,
+        <SubRow
+          key="minMove"
+          id={minMoveId}
+          label="Minimum move"
+          modified={stored.minMove !== undefined}
+        >
+          <NumberControl
+            id={minMoveId}
+            label="Minimum move"
+            value={numberOf('minMove')}
+            min={0}
+            max={1000}
+            step={0.01}
+            onChange={(next) => {
+              set('minMove', next);
+            }}
+          />
+        </SubRow>,
+      ]}
+    >
+      <SelectControl
+        id={id}
+        value={current.type}
+        options={PRICE_FORMAT_TYPES.map((type) => ({ label: type, value: type }))}
+        onChange={(next) => {
+          set('type', next);
+        }}
+      />
+    </OptionRow>
+  );
+}
+
+/** An indented row under an option (background colors, price format details, series fields). */
+export function SubRow(props: {
+  id: string;
+  label: string;
+  modified: boolean;
+  children: ReactNode;
+  /** Shown as a reset button when set and the value is modified. */
+  onReset?: () => void;
+}) {
+  return (
     <div className="flex h-9 items-center gap-1.5 pl-3">
       <span
         aria-hidden
         className={`size-1.5 shrink-0 rounded-full ${props.modified ? 'bg-app-accent' : ''}`}
       />
-      <label htmlFor={id} className="min-w-0 flex-1 truncate text-[12.5px] text-app-muted">
+      <label htmlFor={props.id} className="min-w-0 flex-1 truncate text-[12.5px] text-app-muted">
         {props.label}
       </label>
-      <div className="w-[148px] shrink-0">
-        <ColorControl
-          id={id}
-          label={`Background ${props.label.toLowerCase()}`}
-          value={props.value}
-          swatches={() => chartSwatches(studio.getState().config.chart)}
-          onChange={props.onChange}
-        />
-      </div>
-      <span className="w-[22px] shrink-0" />
+      <div className="flex w-[148px] shrink-0 justify-end">{props.children}</div>
+      {props.onReset ? (
+        <ResetButton label={props.label} modified={props.modified} onReset={props.onReset} />
+      ) : (
+        <span className="w-[22px] shrink-0" />
+      )}
     </div>
+  );
+}
+
+function ResetButton(props: { label: string; modified: boolean; onReset: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={props.onReset}
+      disabled={!props.modified}
+      aria-label={`Reset ${props.label}`}
+      title="Reset to default"
+      className="shrink-0 rounded p-1 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:invisible"
+    >
+      <RotateCcw className="size-3.5" aria-hidden />
+    </button>
   );
 }
 
 interface OptionRowProps {
   meta: OptionMeta;
+  /** The option's full path, for `data-option-path`. */
+  path: string;
   labelFor?: string;
   describedBy?: string;
   modified: boolean;
@@ -278,6 +438,7 @@ interface OptionRowProps {
 
 function OptionRow({
   meta,
+  path,
   labelFor,
   describedBy,
   modified,
@@ -288,14 +449,15 @@ function OptionRow({
 }: OptionRowProps) {
   const [control, ...rest] = Array.isArray(children) ? (children as ReactNode[]) : [children];
   return (
-    <div className="group/row" data-option-path={meta.path}>
+    <div className="group/row" data-option-path={path}>
       <div className="flex h-9 items-center gap-1.5">
         <span
           aria-hidden
           title={modified ? 'Modified' : undefined}
           className={`size-1.5 shrink-0 rounded-full ${modified ? 'bg-app-accent' : ''}`}
         />
-        <div className="flex min-w-0 flex-1 items-center gap-1">
+        {/* The docs link shows on hover over the end of the label slot, so it takes no width. */}
+        <div className="relative flex min-w-0 flex-1 items-center">
           <Tooltip.Root>
             <Tooltip.Trigger asChild>
               <label htmlFor={labelFor} className="truncate text-[13px]">
@@ -324,22 +486,17 @@ function OptionRow({
             rel="noreferrer"
             aria-label={`${meta.label}: API docs`}
             title="Open the API docs"
-            className="shrink-0 rounded p-0.5 text-app-muted opacity-0 transition-opacity group-hover/row:opacity-100 hover:text-app-text focus-visible:opacity-100"
+            className="absolute right-0 rounded bg-app-panel p-0.5 text-app-muted opacity-0 transition-opacity group-hover/row:opacity-100 hover:text-app-text focus-visible:opacity-100"
           >
             <BookOpen className="size-3" aria-hidden />
           </a>
         </div>
         <div className="flex w-[148px] shrink-0 justify-end">{control}</div>
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={!modified}
-          aria-label={`Reset ${meta.group ? `${meta.group} ` : ''}${meta.label}`}
-          title="Reset to default"
-          className="shrink-0 rounded p-1 text-app-muted hover:bg-app-subtle hover:text-app-text disabled:invisible"
-        >
-          <RotateCcw className="size-3.5" aria-hidden />
-        </button>
+        <ResetButton
+          label={`${meta.group ? `${meta.group} ` : ''}${meta.label}`}
+          modified={modified}
+          onReset={onReset}
+        />
       </div>
       {describedBy && (
         <span id={describedBy} className="sr-only">

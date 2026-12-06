@@ -68,3 +68,8 @@ export const CHART_ENUM_PATHS: Readonly<Record<string, EnumRef>> = {
 export const SERIES_ENUM_KEYS: Readonly<Record<string, EnumRef>> = enumPaths(
   Object.values(generated.series).flat(),
 );
+
+/** Price scale option paths whose values are enums (for `priceScale().applyOptions()`). */
+export const PRICE_SCALE_ENUM_PATHS: Readonly<Record<string, EnumRef>> = enumPaths(
+  generated.priceScale,
+);

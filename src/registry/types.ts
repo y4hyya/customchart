@@ -1,6 +1,7 @@
 import type { EnumRef } from './enums.ts';
 
 export const SECTIONS = [
+  { id: 'series', title: 'Series & panes' },
   { id: 'layout', title: 'Layout' },
   { id: 'grid', title: 'Grid' },
   { id: 'crosshair', title: 'Crosshair' },
@@ -21,7 +22,9 @@ export type ControlSpec =
   | { kind: 'number'; min: number; max: number; step: number; slider?: boolean; unit?: string }
   | { kind: 'text'; suggestions?: readonly string[]; validate?: 'locale' }
   /** `layout.background`: a solid color or a vertical gradient. */
-  | { kind: 'background' };
+  | { kind: 'background' }
+  /** A series' `priceFormat`: price, volume or percent, with precision and minimum move. */
+  | { kind: 'priceFormat' };
 
 /** The UI-only half of an option's metadata, written by hand in `curated.ts`. */
 export interface CuratedOption {

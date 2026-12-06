@@ -64,3 +64,12 @@ export const WHOLE_CHART_GROUPS = [
   'rightPriceScale.scaleMargins',
   'overlayPriceScales.scaleMargins',
 ];
+
+/**
+ * Series options that only take full effect when the series is created, so the preview re-adds
+ * the series instead of calling `applyOptions()`:
+ * - `priceFormat`: at creation a `minMove` without `precision` also sets the precision;
+ * - `borderColor`, `wickColor` (Candlestick): at creation they overwrite the up and down colors,
+ *   and nothing else reads them.
+ */
+export const REBUILD_SERIES_PATHS = ['priceFormat', 'borderColor', 'wickColor'];

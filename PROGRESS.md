@@ -7,8 +7,8 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 | M0: Setup                            | Done        |
 | M1: Vertical slice + round-trip test | Done        |
 | M2: Registry, controls, undo/redo    | Done        |
-| M3: Series & panes                   | Next        |
-| M4: Codegen targets, highlighting    | Not started |
+| M3: Series & panes                   | Done        |
+| M4: Codegen targets, highlighting    | Next        |
 | M5: Data controls & annotations      | Not started |
 | M6: Persistence & sharing            | Not started |
 | M7: Polish & launch                  | Not started |
@@ -76,13 +76,48 @@ Milestones follow `docs/SPEC.md` §10 with the changes in `docs/DECISIONS.md`.
 - **Tests:** 56 unit, 24 browser, 16 e2e. A fourth round-trip fixture (`kitchen-sink`) sets
   options from every section.
 
-## Next: M3
+## M3: Series & panes (done)
 
-Series & panes: add, remove and reorder series of every type, panes with stretch factors,
-per-pane price scales and overlay scales, the volume helper, and series options in the registry.
+- **Series:** all six types. Add, duplicate, remove, reorder within a pane, hide, change type
+  (options the new type also has are kept). Each series is a card with its type, pane and price
+  scale, then its options in groups.
+- **Series registry:** `src/registry/series.ts` curates 63 series options (Candlestick 23, Bar
+  19, Line 28, Area 32, Baseline 35, Histogram 17), including `priceFormat` (type, precision,
+  minimum move) and the baseline value. The registry test covers every option of every type in
+  the typings, or says why it's left out.
+- **Panes:** a series moves to another pane or to a new one; a pane goes away with its last
+  series, as in the library. Pane heights (stretch factors) and pane removal in the panel.
+- **Price scales:** right, left, or an overlay scale per pane with its own margins, mode and
+  inversion. Overlay settings move with a series to a new pane when nothing else uses them.
+- **Volume helper:** "Add volume" puts histogram bars under the price (an overlay in the bottom
+  fifth) or in their own pane. The bars take each candle's direction color, and the up/down
+  colors are editable. The export maps candles with `toVolumeData` functions.
+- **Codegen:** series in other panes get their pane index, overlay settings go through
+  `series.priceScale().applyOptions()`, and variables are named after the series type
+  (`volumeSeries` for volume bars).
+- **Preview:** keeps zoom and scroll while the bars stay the same (a volume color, a series type,
+  a new pane). New bars open on the latest bars, also when they arrive after a loading pause.
+- **Property test:** now also adds, removes, duplicates, moves and retypes series, moves them
+  between panes and scales, and edits overlay scales, pane heights and volume colors. It caught
+  the creation-only Candlestick colors and the auto-scale reset (see `docs/DECISIONS.md`).
+  `VITE_PROPERTY_RUNS=5000 npm test` runs it longer.
+- **Tests:** 77 unit, 43 browser, 23 e2e. Two new round-trip fixtures: `series-types` (every type,
+  three panes, left and overlay scales) and `volume` (overlay and pane volume, custom colors, a
+  log overlay).
+
+## Next: M4
+
+Codegen targets and highlighting: ESM, TypeScript, React and JSON exports, syntax highlighting,
+changed-line highlight and hover↔line sync, copy/download/CodePen/StackBlitz, typechecks of the
+TS and React output under TS 6 and TS 7, and the fuzzed round-trip sample.
 
 ## Known issues
 
 - At 1440 px the code panel shows about 68 columns of the 80-column output; it scrolls
   sideways. Resizable panels come in M7.
 - No mobile layout yet (M7).
+- Controls are named by their visible label only, so a series card has several "Color" or
+  "Visible" fields that a screen reader can't tell apart without the group heading. To fix in
+  the M7 accessibility pass.
+- Labels are sized for the macOS and Windows system fonts; wider fallback fonts can truncate the
+  longest ones (the tooltip still shows the description).

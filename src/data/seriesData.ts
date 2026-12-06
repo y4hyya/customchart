@@ -1,10 +1,46 @@
 import type { ChartPlan } from '../config/plan.ts';
-import type { BinanceSourceConfig, DataSourceConfig, SeriesConfig } from '../config/types.ts';
+import type {
+  BinanceSourceConfig,
+  DataSourceConfig,
+  DerivedSourceConfig,
+  SeriesConfig,
+} from '../config/types.ts';
 import { closeToLine, volumeHistogram } from './derive.ts';
 import type { Candle } from './types.ts';
+import { DEFAULT_VOLUME_DOWN_COLOR, DEFAULT_VOLUME_UP_COLOR } from './volume.ts';
 
-export const DEFAULT_VOLUME_UP_COLOR = 'rgba(38, 166, 154, 0.5)';
-export const DEFAULT_VOLUME_DOWN_COLOR = 'rgba(239, 83, 80, 0.5)';
+/**
+ * What a series plots. OHLC series (Candlestick, Bar) always take the candles. The others plot the
+ * close, or the volume when they read from a volume source (the "Add volume" helper makes one).
+ */
+export type SeriesDataKind =
+  { kind: 'ohlc' } | { kind: 'close' } | { kind: 'volume'; upColor: string; downColor: string };
+
+export function isOhlcType(type: SeriesConfig['type']): boolean {
+  return type === 'Candlestick' || type === 'Bar';
+}
+
+export function isVolumeSource(
+  source: DataSourceConfig | undefined,
+): source is DerivedSourceConfig & { transform: 'volumeHistogram' } {
+  return source?.kind === 'derived' && source.transform === 'volumeHistogram';
+}
+
+export function seriesDataKind(
+  series: SeriesConfig,
+  sources: Record<string, DataSourceConfig>,
+): SeriesDataKind {
+  if (isOhlcType(series.type)) return { kind: 'ohlc' };
+  const source = sources[series.dataSourceId];
+  if (isVolumeSource(source)) {
+    return {
+      kind: 'volume',
+      upColor: source.upColor ?? DEFAULT_VOLUME_UP_COLOR,
+      downColor: source.downColor ?? DEFAULT_VOLUME_DOWN_COLOR,
+    };
+  }
+  return { kind: 'close' };
+}
 
 /** Walks derived sources back to the Binance source they read from. */
 export function rootSource(
@@ -21,35 +57,20 @@ export function rootSource(
   return current;
 }
 
-/**
- * The data items a series should display, or undefined while its candles are loading.
- * OHLC series get candles as they are; value series get closes unless a transform says otherwise.
- */
-export function dataForSeries(
-  series: SeriesConfig,
-  sources: Record<string, DataSourceConfig>,
-  candles: readonly Candle[] | undefined,
-): readonly unknown[] | undefined {
-  if (!candles) return undefined;
-  const source = sources[series.dataSourceId];
-  if (source?.kind === 'derived' && source.transform === 'volumeHistogram') {
-    return volumeHistogram(
-      candles,
-      source.upColor ?? DEFAULT_VOLUME_UP_COLOR,
-      source.downColor ?? DEFAULT_VOLUME_DOWN_COLOR,
-    );
+/** The data items for a kind of series data. */
+export function dataForKind(kind: SeriesDataKind, candles: readonly Candle[]): readonly unknown[] {
+  switch (kind.kind) {
+    case 'ohlc':
+      return candles;
+    case 'close':
+      return closeToLine(candles);
+    case 'volume':
+      return volumeHistogram(candles, kind.upColor, kind.downColor);
   }
-  if (series.type === 'Candlestick' || series.type === 'Bar') return candles;
-  return closeToLine(candles);
 }
 
-/** Which transformation a series needs, so equal transformations share one data array. */
-function dataKey(series: SeriesConfig, sources: Record<string, DataSourceConfig>): string {
-  const source = sources[series.dataSourceId];
-  if (source?.kind === 'derived' && source.transform === 'volumeHistogram') {
-    return `volume|${source.upColor ?? ''}|${source.downColor ?? ''}`;
-  }
-  return series.type === 'Candlestick' || series.type === 'Bar' ? 'ohlc' : 'close';
+function dataKey(kind: SeriesDataKind): string {
+  return kind.kind === 'volume' ? `volume|${kind.upColor}|${kind.downColor}` : kind.kind;
 }
 
 const derivedData = new WeakMap<readonly Candle[], Map<string, readonly unknown[]>>();
@@ -72,13 +93,14 @@ export function seriesDataFor(
       cache = new Map();
       derivedData.set(candles, cache);
     }
-    const key = dataKey(series, plan.dataSources);
+    const kind = seriesDataKind(series, plan.dataSources);
+    const key = dataKey(kind);
     let data = cache.get(key);
     if (!data) {
-      data = dataForSeries(series, plan.dataSources, candles);
-      if (data) cache.set(key, data);
+      data = dataForKind(kind, candles);
+      cache.set(key, data);
     }
-    if (data) result.set(series.id, data);
+    result.set(series.id, data);
   }
   return result;
 }

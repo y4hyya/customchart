@@ -55,6 +55,9 @@ interface SeriesConfigOf<T extends SeriesType> {
 
 export type SeriesConfig = { [T in SeriesType]: SeriesConfigOf<T> }[SeriesType];
 
+/** Series options as stored in the config, for any series type. */
+export type SeriesOptionsPatch = SeriesPartialOptionsMap[SeriesType];
+
 export interface BinanceSourceConfig {
   kind: 'binance';
   symbol: 'BTCUSDT';

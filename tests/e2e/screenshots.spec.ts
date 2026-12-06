@@ -31,6 +31,34 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .click();
       await page.waitForTimeout(150);
       await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-picker.png` });
+      await page.keyboard.press('Escape');
+    }
+
+    const volume = fixture('volume');
+    if (volume) {
+      await loadConfig(page, volume);
+      await page.getByRole('button', { name: /^Layout/ }).click();
+      await page
+        .getByRole('group', { name: 'Volume', exact: true })
+        .getByRole('button')
+        .first()
+        .click();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-volume.png` });
+    }
+
+    const seriesTypes = fixture('series-types');
+    if (seriesTypes) {
+      await loadConfig(page, seriesTypes);
+      await page
+        .getByRole('group', { name: 'BTC', exact: true })
+        .getByRole('button')
+        .first()
+        .click();
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-series-types.png` });
+      await page.getByRole('button', { name: 'Add series' }).click();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `artifacts/screenshots/app-${colorScheme}-add-series.png` });
+      await page.keyboard.press('Escape');
     }
   });
 }

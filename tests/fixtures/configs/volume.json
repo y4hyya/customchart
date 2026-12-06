@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "libVersion": "5.3.0",
+  "chartKind": "time",
+  "chart": { "timeScale": { "timeVisible": true } },
+  "panes": [
+    { "id": "main", "priceScales": { "volume": { "scaleMargins": { "top": 0.8, "bottom": 0 } } } },
+    {
+      "id": "pane",
+      "priceScales": { "spread": { "mode": 1, "scaleMargins": { "top": 0.05, "bottom": 0.1 } } }
+    }
+  ],
+  "series": [
+    {
+      "id": "candlestick",
+      "type": "Candlestick",
+      "paneId": "main",
+      "dataSourceId": "btcusdt",
+      "options": {},
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "volume",
+      "type": "Histogram",
+      "paneId": "main",
+      "dataSourceId": "volume",
+      "options": { "priceFormat": { "type": "volume" }, "priceScaleId": "volume" },
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "volume-2",
+      "type": "Histogram",
+      "paneId": "pane",
+      "dataSourceId": "volume-2",
+      "options": { "priceFormat": { "type": "volume" }, "lastValueVisible": false },
+      "markers": [],
+      "priceLines": []
+    },
+    {
+      "id": "line",
+      "type": "Line",
+      "paneId": "pane",
+      "dataSourceId": "volume-2",
+      "options": { "priceScaleId": "spread", "lineWidth": 1 },
+      "markers": [],
+      "priceLines": []
+    }
+  ],
+  "dataSources": {
+    "btcusdt": { "kind": "binance", "symbol": "BTCUSDT", "interval": "4h", "limit": 400 },
+    "volume": { "kind": "derived", "from": "btcusdt", "transform": "volumeHistogram" },
+    "volume-2": {
+      "kind": "derived",
+      "from": "btcusdt",
+      "transform": "volumeHistogram",
+      "upColor": "#26a69a",
+      "downColor": "#ef5350"
+    }
+  }
+}

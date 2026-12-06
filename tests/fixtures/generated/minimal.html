@@ -80,7 +80,7 @@
         lineSeries.setData(candles.map(toLineData));
       });
 
-      // Line-style series plot the close price.
+      // Series without OHLC bars plot the close price.
       function toLineData(candle) {
         return { time: candle.time, value: candle.close };
       }

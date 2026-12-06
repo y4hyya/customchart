@@ -8,8 +8,14 @@ import {
 } from 'lightweight-charts';
 
 import { defaultStretchFactor, type RuntimeDefaults } from '../config/defaults.ts';
-import { REBUILD_CHART_PATHS, SERIES_DEFINITIONS, WHOLE_CHART_GROUPS } from '../config/library.ts';
+import {
+  REBUILD_CHART_PATHS,
+  REBUILD_SERIES_PATHS,
+  SERIES_DEFINITIONS,
+  WHOLE_CHART_GROUPS,
+} from '../config/library.ts';
 import { diffLeaves } from '../config/normalize.ts';
+import { overlayBaseline, overlayScaleIds } from '../config/scales.ts';
 import {
   deepClone,
   deepEqual,
@@ -29,7 +35,22 @@ type SeriesData = SeriesDataItemTypeMap[LibrarySeriesType][];
 interface MountedSeries {
   plan: SeriesPlan;
   api: ISeriesApi<LibrarySeriesType>;
+  /** The data the series shows. While new data loads, that's still the old data. */
   data: readonly unknown[] | undefined;
+}
+
+const barsKeys = new WeakMap<readonly unknown[], string>();
+
+/** Identifies the bars of some series data: its length and its first and last times. */
+function barsKey(data: readonly unknown[]): string {
+  let key = barsKeys.get(data);
+  if (key === undefined) {
+    const time = (item: unknown) =>
+      isPlainObject(item) ? JSON.stringify(item.time) : String(undefined);
+    key = `${String(data.length)}:${time(data[0])}:${time(data.at(-1))}`;
+    barsKeys.set(data, key);
+  }
+  return key;
 }
 
 export type OptionsPatchResult = { kind: 'patch'; patch: PlainObject } | { kind: 'rebuild' };
@@ -88,6 +109,8 @@ export class ChartController {
   private chart: IChartApi | null = null;
   private plan: ChartPlan | null = null;
   private data: SeriesDataMap = new Map();
+  /** Overlay scale overrides as last applied, by pane id and scale id. */
+  private appliedScales = new Map<string, PlainObject>();
 
   constructor(defaults: RuntimeDefaults) {
     this.defaults = defaults;
@@ -123,7 +146,7 @@ export class ChartController {
     return (
       this.chart !== null &&
       this.plan === plan &&
-      [...this.series.values()].every((mounted) => mounted.data !== undefined)
+      plan.series.every((series) => this.data.has(series.id))
     );
   }
 
@@ -140,25 +163,37 @@ export class ChartController {
     chart.panes()[0]?.setPreserveEmptyPane(true);
     this.chart = chart;
     this.series.clear();
+    this.appliedScales.clear();
     for (const series of plan.series) this.addSeries(chart, series, data.get(series.id));
     this.syncSeriesOrder(plan);
     this.syncPanes(chart, plan);
+    this.syncPriceScales(chart, plan, true);
     this.plan = plan;
     this.data = data;
     return chart;
   }
 
   private rebuild(plan: ChartPlan, data: SeriesDataMap): void {
-    // Keep the user's zoom and scroll, unless the data changed: then a stale range could point
-    // past the new bars, and the fresh chart should open on the latest bars like the export does.
-    const sameData = plan.series.every(
-      (series) => this.series.get(series.id)?.data === data.get(series.id),
-    );
-    const range = sameData ? (this.chart?.timeScale().getVisibleLogicalRange() ?? null) : null;
+    // Keep the user's zoom and scroll while the bars stay the same. New bars open on the latest
+    // bars, as a fresh chart (and the export) would; an old range could point past them.
+    const bars = this.barsOnChart();
+    const range = this.chart?.timeScale().getVisibleLogicalRange() ?? null;
     this.chart?.remove();
     this.chart = null;
     const chart = this.build(plan, data);
-    if (range) chart?.timeScale().setVisibleLogicalRange(range);
+    if (range && this.barsOnChart() === bars) chart?.timeScale().setVisibleLogicalRange(range);
+  }
+
+  /**
+   * The time points on the chart, as a comparable key. New arrays with the same bars (another
+   * volume color, another series type) keep the key; another interval or window changes it.
+   */
+  private barsOnChart(): string {
+    const keys = new Set<string>();
+    for (const mounted of this.series.values()) {
+      if (mounted.data && mounted.data.length > 0) keys.add(barsKey(mounted.data));
+    }
+    return [...keys].sort().join(' ');
   }
 
   /** Returns false when the change needs a rebuild. */
@@ -183,23 +218,41 @@ export class ChartController {
       if (Object.keys(result.patch).length > 0) chart.applyOptions(deepClone(result.patch));
     }
 
-    const replacedData = this.syncSeries(chart, plan, data);
+    const bars = this.barsOnChart();
+    const movedSeries = this.syncSeries(chart, plan, data);
+    // The library turns auto-scale back on when a price scale loses its last series, while a
+    // fresh chart keeps the configured value. With auto-scale off, moving series rebuilds instead.
+    const autoScaleOff =
+      plan.chart.leftPriceScale?.autoScale === false ||
+      plan.chart.rightPriceScale?.autoScale === false;
+    if (movedSeries && autoScaleOff) return false;
     // New bars (another interval or window) open on the latest bars, as a fresh chart would.
-    if (replacedData) chart.timeScale().resetTimeScale();
+    if (this.barsOnChart() !== bars) chart.timeScale().resetTimeScale();
     this.syncPanes(chart, plan);
+    // Chart-level overlay options reach every overlay scale, and a scale the library (re)creates
+    // starts from them, so the pane overrides go on again in both cases.
+    const overlayChanged = !deepEqual(
+      previous.chart.overlayPriceScales,
+      plan.chart.overlayPriceScales,
+    );
+    if (!this.syncPriceScales(chart, plan, overlayChanged || movedSeries)) return false;
     this.plan = plan;
     this.data = data;
     return true;
   }
 
-  /** Returns true when a series that already had data got different data. */
+  /**
+   * Returns true when a series was added, removed, re-added, or changed pane or price scale.
+   * A series whose new data is still loading keeps showing its old data.
+   */
   private syncSeries(chart: IChartApi, plan: ChartPlan, data: SeriesDataMap): boolean {
-    let replacedData = false;
+    let movedSeries = false;
     const wanted = new Set(plan.series.map((series) => series.id));
     for (const [id, mounted] of this.series) {
       if (!wanted.has(id)) {
         chart.removeSeries(mounted.api);
         this.series.delete(id);
+        movedSeries = true;
       }
     }
 
@@ -209,28 +262,34 @@ export class ChartController {
       if (mounted?.plan.type !== next.type) {
         if (mounted) chart.removeSeries(mounted.api);
         this.addSeries(chart, next, nextData);
+        movedSeries = true;
         continue;
       }
       const result = optionsPatch(
         mounted.plan.options,
         next.options,
         this.defaults.series[next.type],
+        REBUILD_SERIES_PATHS,
       );
       if (result.kind === 'rebuild') {
         chart.removeSeries(mounted.api);
         this.addSeries(chart, next, nextData);
+        movedSeries = true;
         continue;
       }
-      if (Object.keys(result.patch).length > 0) mounted.api.applyOptions(deepClone(result.patch));
-      if (mounted.plan.paneIndex !== next.paneIndex) mounted.api.moveToPane(next.paneIndex);
-      if (nextData && nextData !== mounted.data) {
-        if (mounted.data) replacedData = true;
-        mounted.api.setData(nextData as SeriesData);
+      if (Object.keys(result.patch).length > 0) {
+        mounted.api.applyOptions(deepClone(result.patch));
+        if ('priceScaleId' in result.patch) movedSeries = true;
       }
-      this.series.set(next.id, { plan: next, api: mounted.api, data: nextData });
+      if (mounted.plan.paneIndex !== next.paneIndex) {
+        mounted.api.moveToPane(next.paneIndex);
+        movedSeries = true;
+      }
+      if (nextData && nextData !== mounted.data) mounted.api.setData(nextData as SeriesData);
+      this.series.set(next.id, { plan: next, api: mounted.api, data: nextData ?? mounted.data });
     }
     this.syncSeriesOrder(plan);
-    return replacedData;
+    return movedSeries;
   }
 
   private addSeries(
@@ -255,6 +314,36 @@ export class ChartController {
       const api = this.series.get(series.id)?.api;
       if (api && api.seriesOrder() !== order) api.setSeriesOrder(order);
     }
+  }
+
+  /**
+   * Applies each pane's overlay scale overrides. Values removed from an override go back to the
+   * chart-level overlay options. With `refresh`, every override is applied whole again.
+   * Returns false when the change needs a rebuild.
+   */
+  private syncPriceScales(chart: IChartApi, plan: ChartPlan, refresh: boolean): boolean {
+    const baseline = overlayBaseline(this.defaults, plan.chart);
+    const applied = new Map<string, PlainObject>();
+    for (const [paneIndex, pane] of plan.panes.entries()) {
+      for (const scaleId of overlayScaleIds(plan.series, pane.id)) {
+        const key = `${pane.id}/${scaleId}`;
+        const next = (pane.priceScales?.[scaleId] ?? {}) as PlainObject;
+        const previous = this.appliedScales.get(key);
+        applied.set(key, next);
+        const patch: PlainObject = {};
+        if (previous && previous !== next) {
+          const result = optionsPatch(previous, next, baseline, [], ['scaleMargins']);
+          if (result.kind === 'rebuild') return false;
+          Object.assign(patch, result.patch);
+        }
+        if (refresh || !previous) Object.assign(patch, next);
+        if (Object.keys(patch).length > 0) {
+          chart.priceScale(scaleId, paneIndex).applyOptions(deepClone(patch));
+        }
+      }
+    }
+    this.appliedScales = applied;
+    return true;
   }
 
   private syncPanes(chart: IChartApi, plan: ChartPlan): void {
